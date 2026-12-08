@@ -1779,6 +1779,8 @@
         const tokens = tokenizeText(text);
         const lines = [];
         let cur = '';
+        // 标点避头处理，避免逗号、句号等标点孤立出现在行首
+        const noStartPunc = /^[，。、；：！？）】》”’,.!?;:)\]]$/;
 
         for (let i = 0; i < tokens.length; i++) {
           const tok = tokens[i];
@@ -1788,7 +1790,7 @@
             continue;
           }
           const test = cur + tok;
-          if (ctx.measureText(test).width > maxW && cur.length > 0) {
+          if (ctx.measureText(test).width > maxW && cur.length > 0 && !noStartPunc.test(tok)) {
             lines.push(cur.trimEnd());
             cur = tok === ' ' ? '' : tok;
           } else {
@@ -2036,6 +2038,8 @@
           ctx.lineTo(W - padX, y + 27);
           ctx.stroke();
 
+          // 绘制完右侧英文副标后立刻复位为左对齐，防止污染后续卡片文字
+          ctx.textAlign = 'left';
           y += secHeadH;
         };
 
@@ -2128,6 +2132,7 @@
           ctx.lineWidth = 1.1;
           ctx.stroke();
 
+          ctx.textAlign = 'left';
           let fy = y + 28;
           ctx.fillStyle = '#1A1A1A';
           ctx.font = fCardTitle;
@@ -2159,6 +2164,7 @@
             ctx.lineWidth = 1.1;
             ctx.stroke();
 
+            ctx.textAlign = 'left';
             ctx.fillStyle = '#9C7E59';
             ctx.font = `600 13.5px ${SANS}`;
             ctx.fillText(c.tag, c.x + 14, y + 23);
