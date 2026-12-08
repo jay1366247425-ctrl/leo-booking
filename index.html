@@ -670,6 +670,53 @@
       display: block;
     }
 
+    /* 运动项目标签芯片网格（免手打 · 极速点选） */
+    .sports-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .sports-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .sport-chip {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .sport-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sport-chip span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 6px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--ink-secondary);
+      background: #FCFBF9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .sport-chip input:checked + span {
+      color: var(--ink-primary);
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+
     /* 空闲时段 2 列芯片网格 */
     .time-grid {
       display: grid;
@@ -1034,31 +1081,82 @@
         </div>
       </section>
 
-      <!-- ================= 02｜运动与身体底色 ================= -->
+      <!-- ================= 02｜运动经历与身体体态现状 ================= -->
       <section class="section-card">
         <div class="section-head">
           <span class="section-num">02</span>
-          <h2 class="section-title">运动与身体底色</h2>
+          <h2 class="section-title">运动经历与身体体态现状</h2>
           <span class="section-en">Physical Baseline</span>
         </div>
 
-        <div class="field-group">
+        <!-- 运动经历点选池 -->
+        <div class="field-group" id="group-sports">
           <div class="field-label-row">
-            <label class="field-label" for="currentSports">目前在学运动项目及频次</label>
+            <span class="field-label">孩子目前接触过的运动（可多选）</span>
+            <span class="field-counter" id="sportsCounter">点选免手打</span>
           </div>
-          <input type="text" id="currentSports" class="text-input" placeholder="如：每周 2 次篮球 / 暂无规律运动" />
+          <div class="sports-grid">
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="篮球" /><span>🏀 篮球</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="足球" /><span>⚽ 足球</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="游泳" /><span>🏊 游泳</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="轮滑 / 滑板" /><span>🛼 轮滑/滑板</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="舞蹈 / 芭蕾" /><span>🩰 舞蹈/芭蕾</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="网球 / 羽毛球" /><span>🎾 网球/羽球</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="跆拳道 / 武术" /><span>🥋 跆拳道/武术</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="马术 / 击剑" /><span>🤺 马术/击剑</span></label>
+            <label class="sport-chip"><input type="checkbox" name="sportItem" value="暂无规律运动" id="noSportCheck" /><span>🌱 暂无规律运动</span></label>
+          </div>
+          <div class="dual-inputs" style="margin-top: 8px;">
+            <div class="field" style="margin-bottom:0;">
+              <select id="sportsFreq" class="text-input" style="padding: 10px 12px; font-size: 13px;">
+                <option value="暂无固定频次">运动频次：暂无固定</option>
+                <option value="每周 1 次（周末为主）">每周 1 次（周末为主）</option>
+                <option value="每周 2–3 次（规律在训）">每周 2–3 次（规律在训）</option>
+                <option value="每周 4 次以上（高强度专项）">每周 4 次以上（高频在训）</option>
+                <option value="偶尔随便玩玩">偶尔随便玩玩</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <input type="text" id="sportsCustom" class="text-input" placeholder="其他项目或专项补充（选填）" style="padding: 10px 12px; font-size: 13px;" />
+            </div>
+          </div>
         </div>
 
-        <div class="field-group">
+        <!-- 纯客观：身体发育与日常体态表现（无诉求，只讲现状） -->
+        <div class="field-group" id="group-bodyObs">
           <div class="field-label-row">
-            <span class="field-label">日常体态与动作观察（可多选）</span>
+            <span class="field-label">孩子目前的身体与体态现状（客观观察 · 可多选）</span>
+            <span class="field-counter" id="bodyObsCounter">已选 0 项</span>
           </div>
           <div class="pill-list">
-            <label class="pill-item"><input type="checkbox" name="bodyObs" value="容易含胸驼背、高低肩或走路轻微内/外八" /><span>容易含胸驼背、高低肩或走路轻微内/外八</span></label>
-            <label class="pill-item"><input type="checkbox" name="bodyObs" value="跑跳协调性偏弱、容易绊倒或跳绳吃力" /><span>跑跳协调性偏弱、容易绊倒或跳绳吃力</span></label>
-            <label class="pill-item"><input type="checkbox" name="bodyObs" value="体力较弱、稍微运动就喊累或排斥流汗" /><span>体力较弱、稍微运动就喊累或排斥流汗</span></label>
-            <label class="pill-item"><input type="checkbox" name="bodyObs" value="体重偏轻/偏重，希望更精瘦结实" /><span>体重偏轻/偏重，希望更精瘦结实</span></label>
-            <label class="pill-item"><input type="checkbox" name="bodyObs" value="暂无明显问题，希望打好全面体能底子" /><span>暂无明显问题，希望打好全面体能底子</span></label>
+            <label class="pill-item">
+              <input type="checkbox" name="bodyObs" value="身高发育：同龄人中个头偏小 / 近期身高增长较放缓" />
+              <span>📏 <strong>身高发育现状</strong>（在同龄人中个头偏小，或近期身高增长速度明显放缓）</span>
+            </label>
+            <label class="pill-item">
+              <input type="checkbox" name="bodyObs" value="上身体态：习惯性含胸驼背 / 探颈头前倾 / 坐姿歪斜或高低肩" />
+              <span>📐 <strong>上身体态表现</strong>（日常习惯性含胸驼背、探颈头前倾、坐姿歪斜或高低肩）</span>
+            </label>
+            <label class="pill-item">
+              <input type="checkbox" name="bodyObs" value="下肢走跑：走跑习惯性内八字 / 外八字 / 膝盖内扣" />
+              <span>🦵 <strong>下肢走跑力线</strong>（走路或跑动时习惯性内八字、外八字，或膝关节内扣）</span>
+            </label>
+            <label class="pill-item">
+              <input type="checkbox" name="bodyObs" value="足踝平衡：扁平足 / 跑跳落地沉重缓冲差 / 易晃动绊倒" />
+              <span>🦶 <strong>足踝与平衡稳定</strong>（扁平足、跑跳落地缓冲沉重、单脚易晃动、日常容易绊脚）</span>
+            </label>
+            <label class="pill-item">
+              <input type="checkbox" name="bodyObs" value="体力体格：耐力弱易喊累 / 偏瘦体格单薄 / 偏重体脂偏高" />
+              <span>⚖️ <strong>体力与体型状态</strong>（耐力较弱稍动就喊累，或偏瘦体格单薄、偏胖需控脂）</span>
+            </label>
+            <label class="pill-item">
+              <input type="checkbox" name="bodyObs" value="协调柔韧：动作协调性一般 / 跳绳接球较吃力 / 柔韧紧绷" />
+              <span>🤸 <strong>动作协调与柔韧</strong>（手眼动作协调性一般、跳绳接球不顺，或身体柔韧紧绷）</span>
+            </label>
+            <label class="pill-item">
+              <input type="checkbox" name="bodyObs" value="良好底色：身姿挺拔，暂无明显体态或力线问题" />
+              <span>✨ <strong>体态发育良好</strong>（日常体态挺拔匀称，暂无明显体态或力线问题）</span>
+            </label>
           </div>
         </div>
 
@@ -1146,11 +1244,11 @@
             <span class="field-counter" id="goalsCounter">已选 0/2</span>
           </div>
           <div class="pill-list">
-            <label class="pill-item"><input type="checkbox" name="goals" value="科学助长与基础体能提升" /><span>科学助长与基础体能提升</span></label>
-            <label class="pill-item"><input type="checkbox" name="goals" value="体态纠偏与核心稳定" /><span>体态纠偏与核心稳定</span></label>
-            <label class="pill-item"><input type="checkbox" name="goals" value="提升专注力、规则意识与抗挫自信" /><span>提升专注力、规则意识与抗挫自信</span></label>
-            <label class="pill-item"><input type="checkbox" name="goals" value="专项运动爆发力与防伤强化" /><span>专项运动爆发力与防伤强化</span></label>
-            <label class="pill-item"><input type="checkbox" name="goals" value="在真实运动场景中自然浸润双语" /><span>在真实运动场景中自然浸润双语</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="科学助长高：纵向弹跳刺激骨骺 + 脊柱拉伸释放生长潜能" /><span>🌱 <strong>科学助长高</strong>（纵向弹跳刺激骨骺 + 脊柱拉伸释放长高潜能）</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="体态雕刻与纠偏：告别驼背高低肩与内外八，塑造挺拔体质" /><span>📐 <strong>体态纠偏</strong>（告别驼背、高低肩与内/外八，塑造挺拔气质）</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="提升专注力与规则意识：通过规则闯关磨炼抗挫韧性与自信" /><span>🎯 <strong>专注力与规则</strong>（通过闯关磨炼注意力、规则意识与抗挫自信）</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="体测突破与专项进阶：跳绳/跳远提分，强化球类爆发与防伤" /><span>⚡ <strong>体测突破与专项</strong>（跳绳/跳远提分，强化球类爆发力与关节防伤）</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="纯正双语沉浸：运动场景自然激发表达欲，告别死记硬背" /><span>🗣️ <strong>纯正双语沉浸</strong>（在运动多巴胺高点自然开口，建立英文条件反射）</span></label>
           </div>
         </div>
 
@@ -1405,6 +1503,11 @@
       const dobInput = document.getElementById('childDob');
       const ageDisplay = document.getElementById('ageDisplay');
 
+      const sportItemInputs = document.querySelectorAll('input[name="sportItem"]');
+      const noSportCheck = document.getElementById('noSportCheck');
+      const bodyObsInputs = document.querySelectorAll('input[name="bodyObs"]');
+      const bodyObsCounter = document.getElementById('bodyObsCounter');
+
       const traitsInputs = document.querySelectorAll('input[name="traits"]');
       const traitsCounter = document.getElementById('traitsCounter');
       const goalsInputs = document.querySelectorAll('input[name="goals"]');
@@ -1605,8 +1708,29 @@
       });
 
       // =========================================================================
-      // 5. 多选限数校验与时段计数
+      // 5. 运动经历排他联动与多选限数校验
       // =========================================================================
+      sportItemInputs.forEach((cb) => {
+        cb.addEventListener('change', function () {
+          if (this === noSportCheck && this.checked) {
+            sportItemInputs.forEach((item) => {
+              if (item !== noSportCheck) item.checked = false;
+            });
+          } else if (this !== noSportCheck && this.checked && noSportCheck) {
+            noSportCheck.checked = false;
+          }
+          updateProgress();
+        });
+      });
+
+      bodyObsInputs.forEach((cb) => {
+        cb.addEventListener('change', function () {
+          const count = Array.from(bodyObsInputs).filter((el) => el.checked).length;
+          bodyObsCounter.textContent = `已选 ${count} 项`;
+          updateProgress();
+        });
+      });
+
       function bindLimitCheckboxes(inputs, maxCount, counterEl, labelName) {
         inputs.forEach((cb) => {
           cb.addEventListener('change', function () {
@@ -1682,7 +1806,7 @@
         if (dobInput.value) filled++;
         if (getRadioValue('gender')) filled++;
         if (document.getElementById('childHeight').value || document.getElementById('childWeight').value) filled++;
-        if (getCheckedValues('bodyObs').length > 0 || document.getElementById('currentSports').value.trim()) filled++;
+        if (getCheckedValues('sportItem').length > 0 || document.getElementById('sportsCustom').value.trim()) filled++;
         if (getRadioValue('englishLevel')) filled++;
         if (getCheckedValues('goals').length > 0) filled++;
         if (getRadioValue('classFormat')) filled++;
@@ -1741,6 +1865,22 @@
         else if (h) hw = `${h} cm`;
         else if (w) hw = `${w} kg`;
 
+        // 运动经历结构化聚合
+        const sportsList = getCheckedValues('sportItem');
+        const sportsFreq = document.getElementById('sportsFreq').value;
+        const sportsCustom = document.getElementById('sportsCustom').value.trim();
+        let sportsSummary = '';
+        if (sportsList.length > 0) {
+          sportsSummary = sportsList.join('、');
+          if (sportsCustom) sportsSummary += `（补充：${sportsCustom}）`;
+          if (sportsFreq && sportsFreq !== '暂无固定频次') sportsSummary += ` · ${sportsFreq}`;
+        } else if (sportsCustom) {
+          sportsSummary = sportsCustom;
+          if (sportsFreq && sportsFreq !== '暂无固定频次') sportsSummary += ` · ${sportsFreq}`;
+        } else {
+          sportsSummary = '暂无规律运动 / 未填写';
+        }
+
         const format = getRadioValue('classFormat');
         let groupDetail = '';
         if (format === '精品定制小团（2–4人）') {
@@ -1759,12 +1899,12 @@
           dob: age ? `${dob}（${age}）` : dob,
           gender: getRadioValue('gender'),
           hw: hw,
-          sports: document.getElementById('currentSports').value.trim() || '暂无规律运动 / 未填写',
-          bodyObs: getCheckedValues('bodyObs').join('；') || '未勾选特定情况',
+          sports: sportsSummary,
+          bodyObs: getCheckedValues('bodyObs').join('；\n') || '未勾选特定情况',
           safety: document.getElementById('safetyNote').value.trim() || '无',
           traits: getCheckedValues('traits').join('；') || '未勾选',
           english: getRadioValue('englishLevel'),
-          goals: getCheckedValues('goals').join('；'),
+          goals: getCheckedValues('goals').join('；\n'),
           format: format,
           groupDetail: groupDetail,
           venue: getRadioValue('venuePref') || '听从教练按课程安排',
@@ -1788,9 +1928,9 @@
           `• 出生日期：${data.dob}`,
           `• 身高体重：${data.hw}`,
           ``,
-          `02｜运动与身体底色`,
+          `02｜运动经历与身体现状`,
           `• 在学运动：${data.sports}`,
-          `• 体态观察：${data.bodyObs}`,
+          `• 身体现状：${data.bodyObs}`,
           `• 安全确认：${data.safety}`,
           ``,
           `03｜性格、社交与双语`,
@@ -1875,10 +2015,10 @@
           },
           {
             num: '02',
-            title: '运动与身体底色 · PHYSICAL BASELINE',
+            title: '运动经历与身体现状 · PHYSICAL BASELINE',
             rows: [
               ['在学运动', data.sports],
-              ['体态观察', data.bodyObs],
+              ['身体现状', data.bodyObs],
               ['安全确认', data.safety]
             ]
           },
