@@ -268,6 +268,34 @@
       display: none;
     }
 
+    .logo-size-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 0 2px;
+    }
+
+    .logo-size-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .logo-size-slider {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .logo-size-val {
+      font-size: 11.5px;
+      color: var(--gold-text);
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
     .form-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -373,7 +401,7 @@
       border: 1px solid var(--divider);
       border-radius: 4px;
       box-shadow: var(--shadow-card);
-      padding: 36px 44px 34px;
+      padding: 20px 44px 34px;
       position: relative;
       overflow: hidden;
     }
@@ -391,32 +419,36 @@
 
     @media (max-width: 640px) {
       .blueprint-card {
-        padding: 24px 18px 24px;
+        padding: 16px 18px 24px;
+      }
+
+      #bpLogoImg {
+        max-width: 82%;
       }
     }
 
     /* 头部：真实 Logo + 极简标题 */
     .bp-header {
       text-align: center;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .bp-logo-wrap {
-      min-height: 48px;
+      min-height: 64px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
 
     #bpLogoImg {
       object-fit: contain;
       width: auto;
       height: auto;
-      max-height: 74px;
-      max-width: 230px;
+      max-height: 185px;
+      max-width: 380px;
       display: block;
     }
 
@@ -947,8 +979,12 @@
         width: 100% !important;
         border: none !important;
         box-shadow: none !important;
-        padding: 12px 18px !important;
+        padding: 10px 18px !important;
         page-break-inside: avoid;
+      }
+
+      #bpLogoImg {
+        max-height: 145px !important;
       }
     }
   </style>
@@ -986,6 +1022,11 @@
           <span class="logo-status" id="logoStatusText">自动读取同目录 logo.jpg</span>
           <label class="btn btn-outline btn-sm" for="logoFileInput">选择本地 Logo</label>
           <input type="file" id="logoFileInput" accept="image/*" />
+        </div>
+        <div class="logo-size-row">
+          <span class="logo-size-label">Logo 尺寸</span>
+          <input type="range" id="logoScaleSlider" class="logo-size-slider" min="100" max="260" step="5" value="185" />
+          <span class="logo-size-val" id="logoScaleVal">185px</span>
         </div>
       </div>
 
@@ -1344,6 +1385,8 @@
       const bpLogoFallback = document.getElementById('bpLogoFallback');
       const logoFileInput = document.getElementById('logoFileInput');
       const logoStatusText = document.getElementById('logoStatusText');
+      const logoScaleSlider = document.getElementById('logoScaleSlider');
+      const logoScaleVal = document.getElementById('logoScaleVal');
       const exportCanvas = document.getElementById('exportCanvas');
       const pngModal = document.getElementById('pngModal');
       const exportedPngImg = document.getElementById('exportedPngImg');
@@ -1351,11 +1394,23 @@
 
       let currentRatings = { ...SAMPLE_DATA.ratings };
       let isLogoReady = false;
+      let logoMaxHeight = 185;
       let toastTimer = null;
 
       // =========================================================================
       // 3. Toast 提示 & 真实 Logo 原比例无损加载
       // =========================================================================
+      function applyLogoSize(sizePx) {
+        logoMaxHeight = Number(sizePx) || 185;
+        bpLogoImg.style.maxHeight = `${logoMaxHeight}px`;
+        bpLogoImg.style.maxWidth = `${Math.round(logoMaxHeight * 2.1)}px`;
+        logoScaleVal.textContent = `${logoMaxHeight}px`;
+      }
+
+      logoScaleSlider.addEventListener('input', function () {
+        applyLogoSize(this.value);
+      });
+
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
@@ -1819,17 +1874,20 @@
           return wrapLines(ctx, text, maxW);
         };
 
-        // Logo 等比尺寸
+        // Logo 等比尺寸（与右侧预览滑块同步，按 900px 画布 1.25x 等比放大）
         let logoW = 0, logoH = 0;
         const canDrawLogo = includeLogo && isLogoReady && bpLogoImg.naturalWidth > 0;
         if (canDrawLogo) {
-          const scale = Math.min(260 / bpLogoImg.naturalWidth, 100 / bpLogoImg.naturalHeight);
+          const canvasMaxH = Math.round(logoMaxHeight * 1.25);
+          const canvasMaxW = Math.round(canvasMaxH * 2.1);
+          const scale = Math.min(canvasMaxW / bpLogoImg.naturalWidth, canvasMaxH / bpLogoImg.naturalHeight);
           logoW = bpLogoImg.naturalWidth * scale;
           logoH = bpLogoImg.naturalHeight * scale;
         }
 
         // --- Pass 1：精确测量各区高度 ---
-        const headerH = (canDrawLogo ? logoH + 18 : 48) + 84;
+        const topMargin = canDrawLogo ? 22 : 46;
+        const headerH = (canDrawLogo ? logoH + 10 : 48) + 82;
 
         // 精简紧凑的基础档案信息条（2行）
         const col3W = (innerW - 44) / 3;
@@ -1877,7 +1935,7 @@
         const quoteLines = measure(`italic 18px ${FONT_SERIF}`, `“ ${data.quote} ”`, innerW - 80);
         const footerH = quoteLines.length * 30 + 78;
 
-        const totalH = 46 + headerH + stripH + 34 + sec1H + sec2H + footerH + 36;
+        const totalH = topMargin + headerH + stripH + 34 + sec1H + sec2H + footerH + 36;
 
         // --- Pass 2：高保真极简绘制 ---
         exportCanvas.width = W * DPR;
@@ -1892,12 +1950,12 @@
         ctx.fillStyle = '#B99E7A';
         ctx.fillRect(0, 0, W, 5);
 
-        let y = 46;
+        let y = topMargin;
 
         // Logo
         if (canDrawLogo) {
           ctx.drawImage(bpLogoImg, (W - logoW) / 2, y, logoW, logoH);
-          y += logoH + 18;
+          y += logoH + 10;
         } else {
           ctx.textAlign = 'center';
           ctx.fillStyle = '#B99E7A';
@@ -2188,6 +2246,7 @@
       });
 
       // 初始化
+      applyLogoSize(logoScaleSlider.value);
       buildRatingControls();
       setFormFromData(SAMPLE_DATA);
     })();
