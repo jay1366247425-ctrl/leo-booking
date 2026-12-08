@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Leo定制双语体能｜阶段复测对比与案例卡生成器</title>
+  <style>
+    /* ==========================================================================
+       1. 统一极简双色品牌系统（纯白底 + 哑光炭黑 + 单一暖香槟金）
+       ========================================================================== */
+    :root {
+      --bg-workspace: #F6F4F0;     /* 浅石色工作台 */
+      --bg-card: #FFFFFF;          /* 卡片纯白底 */
+      --bg-subtle: #FAF8F5;        /* 极淡暖米色衬底 */
+      --ink-primary: #1F1F1F;      /* 炭黑主字 */
+      --ink-secondary: #595959;    /* 柔和深灰正文 */
+      --ink-muted: #8C8C8C;        /* 浅灰辅助字 */
+      --gold: #B99E7A;             /* 唯一强调色：暖香槟金 */
+      --gold-text: #967B57;        /* 深一阶香槟金（保证清晰度） */
+      --gold-soft: #F4EFE6;        /* 极浅香槟金标签底 */
+      --divider: #EAE6DF;          /* 极细暖灰分割线 */
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 10px 32px rgba(31, 31, 31, 0.05);
+      --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-workspace);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. 顶部操作栏 + 一键脱敏双模式切换
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--divider);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .topbar-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+    }
+
+    /* 双模式分段切换器（核心开关） */
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-workspace);
+      border: 1px solid var(--divider);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(31, 31, 31, 0.14);
+    }
+
+    .mode-btn.active.case-active {
+      background: var(--gold);
+      color: #FFFFFF;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 7px 15px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #333333;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #FFFFFF;
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-text);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      border-color: var(--divider);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background: var(--bg-subtle);
+    }
+
+    .btn-sm {
+      min-height: 30px;
+      padding: 4px 12px;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       3. 双栏工作区布局
+       ========================================================================== */
+    .workspace {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 430px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+    }
+
+    /* 左侧控制台 */
+    .console-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(31, 31, 31, 0.03);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1024px) {
+      .console-panel {
+        max-height: none;
+        overflow-y: visible;
+      }
+    }
+
+    .console-section {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .console-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .console-sec-title {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .console-sec-title span.sub {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .logo-upload-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+    }
+
+    .logo-status {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    #logoFileInput {
+      display: none;
+    }
+
+    .logo-size-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 0 2px;
+    }
+
+    .logo-size-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .logo-size-slider {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .logo-size-val {
+      font-size: 11.5px;
+      color: var(--gold-text);
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 脱敏模式提示条 */
+    .mode-banner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--divider);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .mode-banner strong {
+      color: var(--gold-text);
+    }
+
+    .sync-box {
+      background: var(--bg-subtle);
+      border: 1px dashed rgba(185, 158, 122, 0.7);
+      border-radius: var(--radius-md);
+      padding: 11px;
+    }
+
+    .sync-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 9px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+      resize: vertical;
+      outline: none;
+    }
+
+    .sync-textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .sync-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-field {
+      margin-bottom: 10px;
+    }
+
+    .form-field:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      background: #FFFFFF;
+      border-color: var(--gold);
+    }
+
+    .textarea {
+      min-height: 58px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* 体测项目编辑卡片 */
+    .metric-editor-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+
+    .metric-editor-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold-text);
+    }
+
+    .metric-dir-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .metric-dir-toggle input {
+      accent-color: var(--gold);
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       4. 右侧极简杂志风卡片（与成长蓝图 100% 视觉同源）
+       ========================================================================== */
+    .preview-stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .report-card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--bg-card);
+      border: 1px solid var(--divider);
+      border-radius: 4px;
+      box-shadow: var(--shadow-card);
+      padding: 20px 44px 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: var(--gold);
+    }
+
+    @media (max-width: 640px) {
+      .report-card {
+        padding: 16px 18px 24px;
+      }
+      #rpLogoImg {
+        max-width: 82%;
+      }
+    }
+
+    /* 头部：原比例大号真实 Logo + 标题 */
+    .rp-header {
+      text-align: center;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .rp-logo-wrap {
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    #rpLogoImg {
+      object-fit: contain;
+      width: auto;
+      height: auto;
+      max-height: 185px;
+      max-width: 380px;
+      display: block;
+    }
+
+    .rp-logo-fallback {
+      display: none;
+      text-align: center;
+    }
+
+    .rp-logo-fallback.visible {
+      display: block;
+    }
+
+    .rp-logo-fallback-cn {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+
+    .rp-case-pill {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      padding: 2px 12px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--gold-text);
+      background: var(--gold-soft);
+      border: 1px solid rgba(185, 158, 122, 0.4);
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .rp-case-pill.visible {
+      display: inline-flex;
+    }
+
+    .rp-main-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--ink-primary);
+      margin: 0 0 6px;
+    }
+
+    .rp-meta-line {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 紧凑基础信息条 */
+    .rp-profile-strip {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 600px) {
+      .rp-profile-strip {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 12px 14px;
+      }
+    }
+
+    .rp-strip-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rp-strip-label {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .rp-strip-val {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    .rp-strip-val.accent {
+      color: var(--gold-text);
+    }
+
+    /* 通用区块头 */
+    .rp-section {
+      margin-bottom: 24px;
+    }
+
+    .rp-sec-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .rp-sec-num {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .rp-sec-cn {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: 0.05em;
+    }
+
+    .rp-sec-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-left: auto;
+    }
+
+    /* 01｜生长与体能实测对比 */
+    .rp-growth-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .rp-growth-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rp-growth-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rp-growth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rp-growth-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .rp-delta-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold-text);
+      background: var(--gold-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .rp-compare-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rp-val-before {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .rp-arrow {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .rp-val-after {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .rp-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .rp-metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rp-metric-card {
+      background: #FFFFFF;
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rp-metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rp-metric-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .rp-plain-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 2px 4px;
+    }
+
+    @media (max-width: 500px) {
+      .rp-plain-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
+
+    .rp-plain-key {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .rp-plain-val {
+      color: var(--ink-secondary);
+    }
+
+    /* 02｜双语与状态蜕变 */
+    .rp-bilingual-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .rp-bilingual-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rp-bi-box {
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      padding: 12px 15px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rp-bi-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .rp-bi-jump {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .rp-bi-from {
+      color: var(--ink-muted);
+    }
+
+    .rp-bi-to {
+      font-weight: 600;
+      color: var(--gold-text);
+    }
+
+    .rp-highlight-box {
+      background: var(--bg-subtle);
+      border-left: 2.5px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 11px 15px;
+    }
+
+    .rp-highlight-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold-text);
+      margin-bottom: 3px;
+    }
+
+    .rp-highlight-text {
+      font-size: 13px;
+      color: var(--ink-primary);
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    /* 03｜下阶段建议 / 案例总结 */
+    .rp-summary-box {
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      padding: 13px 16px;
+      background: #FFFFFF;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* 底部寄语与极简背书 */
+    .rp-footer {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--divider);
+      text-align: center;
+    }
+
+    .rp-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+      line-height: 1.7;
+      margin: 0 auto 14px;
+      max-width: 560px;
+    }
+
+    .rp-quote::before {
+      content: "“";
+      color: var(--gold);
+      font-size: 18px;
+      font-style: normal;
+      margin-right: 4px;
+    }
+
+    .rp-quote::after {
+      content: "”";
+      color: var(--gold);
+      font-size: 18px;
+      font-style: normal;
+      margin-left: 4px;
+    }
+
+    .rp-endorse-line {
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+    }
+
+    .rp-endorse-line strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+      margin-right: 10px;
+    }
+
+    /* ==========================================================================
+       5. 高清长图弹窗 & Toast
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(31, 31, 31, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      overflow-y: auto;
+      padding: 20px 14px 40px;
+    }
+
+    .modal-overlay.open {
+      display: block;
+    }
+
+    .modal-box {
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--bg-workspace);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #E8E4DC;
+      color: var(--ink-primary);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-tip {
+      font-size: 12.5px;
+      color: var(--gold-text);
+      background: var(--bg-subtle);
+      border: 1px solid var(--divider);
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-img-wrap {
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--divider);
+      margin-bottom: 14px;
+    }
+
+    #exportedPngImg {
+      width: 100%;
+      height: auto;
+      display: block;
+      -webkit-touch-callout: default;
+    }
+
+    .modal-footer-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-footer-btns .btn {
+      flex: 1;
+    }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 200;
+      background: rgba(31, 31, 31, 0.92);
+      color: #FFFFFF;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #exportCanvas {
+      display: none;
+    }
+
+    /* ==========================================================================
+       6. 单页 A4 PDF 打印适配
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #FFFFFF !important;
+      }
+
+      .topbar,
+      .console-panel,
+      .modal-overlay,
+      .toast {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+
+      .preview-stage {
+        display: block !important;
+      }
+
+      .report-card {
+        max-width: none !important;
+        width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 10px 18px !important;
+        page-break-inside: avoid;
+      }
+
+      #rpLogoImg {
+        max-height: 145px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部工具栏 -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-title">Leo定制双语体能</div>
+      <!-- 核心：一键脱敏双模式切换 -->
+      <div class="mode-switch" role="group" aria-label="输出模式切换">
+        <button type="button" class="mode-btn active" id="modeParentBtn">家长专属报告</button>
+        <button type="button" class="mode-btn" id="modeCaseBtn">一键脱敏案例卡</button>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-outline" id="resetSampleBtn">恢复示例</button>
+      <button type="button" class="btn btn-outline" id="printPdfBtn">打印 / A4 PDF</button>
+      <button type="button" class="btn btn-primary" id="exportPngBtn">导出微信高清长图</button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 主工作区 -->
+  <div class="workspace">
+
+    <!-- ================= 左侧：教练控制台 ================= -->
+    <aside class="console-panel">
+
+      <!-- 模式说明 -->
+      <div class="mode-banner" id="modeBanner">
+        当前为<strong>【家长专属复测报告】</strong>：展示真实姓名与精确复测日期，适合发给在训妈妈锁死续费与促成朋友圈晒娃。点击顶部可 1 秒切换脱敏案例卡。
+      </div>
+
+      <!-- 真实 Logo 控制 -->
+      <div class="console-section">
+        <div class="console-sec-title">
+          真实品牌 Logo
+          <span class="sub">原比例无损</span>
+        </div>
+        <div class="logo-upload-bar">
+          <span class="logo-status" id="logoStatusText">自动读取同目录 logo.jpg</span>
+          <label class="btn btn-outline btn-sm" for="logoFileInput">选择本地 Logo</label>
+          <input type="file" id="logoFileInput" accept="image/*" />
+        </div>
+        <div class="logo-size-row">
+          <span class="logo-size-label">Logo 尺寸</span>
+          <input type="range" id="logoScaleSlider" class="logo-size-slider" min="100" max="260" step="5" value="185" />
+          <span class="logo-size-val" id="logoScaleVal">185px</span>
+        </div>
+      </div>
+
+      <!-- 一键粘贴同步框 -->
+      <div class="console-section">
+        <div class="console-sec-title">
+          一键同步复测文案
+          <span class="sub">自动填入下方</span>
+        </div>
+        <div class="sync-box">
+          <textarea id="syncInput" class="sync-textarea" placeholder="粘贴 AI 整理好的前后对比数据，点击一键填入..."></textarea>
+          <div class="sync-actions">
+            <button type="button" class="btn btn-gold btn-sm" id="parseSyncBtn">一键解析填入</button>
+            <button type="button" class="btn btn-outline btn-sm" id="copyAiPromptBtn">复制 AI 提炼格式</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 01｜学员与周期信息 -->
+      <div class="console-section">
+        <div class="console-sec-title">
+          01｜学员与周期信息
+          <span class="sub">脱敏模式自动隐藏隐私</span>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="fRealName">学员真实姓名（家长版显示）</label>
+            <input type="text" id="fRealName" class="input" />
+          </div>
+          <div class="form-field">
+            <label for="fCaseAlias">脱敏代称（案例卡自动替换）</label>
+            <input type="text" id="fCaseAlias" class="input" placeholder="如：6岁男孩 · R同学" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="fSerial">档案 / 案例编号</label>
+            <input type="text" id="fSerial" class="input" />
+          </div>
+          <div class="form-field">
+            <label for="fAge">当前年龄</label>
+            <input type="text" id="fAge" class="input" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="fStartDate">初测日期（脱敏自动隐藏）</label>
+            <input type="date" id="fStartDate" class="input" />
+          </div>
+          <div class="form-field">
+            <label for="fEndDate">复测日期（脱敏自动隐藏）</label>
+            <input type="date" id="fEndDate" class="input" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="fCycleDuration">完成课次与周期</label>
+            <input type="text" id="fCycleDuration" class="input" placeholder="如：8 节课 · 约 2 个月" />
+          </div>
+          <div class="form-field">
+            <label for="fFormat">授课班型</label>
+            <select id="fFormat" class="select">
+              <option value="1v1 深度定制">1v1 深度定制</option>
+              <option value="2–4人精品小团">2–4人精品小团</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="fFocusTags">案例核心标签（3-4个关键词）</label>
+          <input type="text" id="fFocusTags" class="input" placeholder="如：长高体能 · 体态纠偏 · 双语启蒙" />
+        </div>
+      </div>
+
+      <!-- 02｜生长与体能实测对比 -->
+      <div class="console-section">
+        <div class="console-sec-title">
+          02｜生长与 4 项体测对比
+          <span class="sub">自动计算变化幅度</span>
+        </div>
+
+        <!-- 身高体重 -->
+        <div class="metric-editor-card">
+          <div class="metric-editor-head">身高与体重变化</div>
+          <div class="form-grid-3" style="margin-bottom: 8px;">
+            <div class="form-field" style="margin:0;">
+              <label for="fHBefore">初测身高(cm)</label>
+              <input type="text" id="fHBefore" class="input" />
+            </div>
+            <div class="form-field" style="margin:0;">
+              <label for="fHAfter">复测身高(cm)</label>
+              <input type="text" id="fHAfter" class="input" />
+            </div>
+            <div class="form-field" style="margin:0;">
+              <label for="fHDelta">身高标签(可留空)</label>
+              <input type="text" id="fHDelta" class="input" placeholder="自动算" />
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-field" style="margin:0;">
+              <label for="fWBefore">初测体重(kg)</label>
+              <input type="text" id="fWBefore" class="input" />
+            </div>
+            <div class="form-field" style="margin:0;">
+              <label for="fWAfter">复测体重(kg)</label>
+              <input type="text" id="fWAfter" class="input" />
+            </div>
+            <div class="form-field" style="margin:0;">
+              <label for="fWDelta">体型变化标签</label>
+              <input type="text" id="fWDelta" class="input" placeholder="如：更精瘦结实" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 项自定义体测对比 -->
+        <div id="metricEditorsContainer"></div>
+
+        <div class="form-field" style="margin-top: 10px;">
+          <label for="fPostureChange">体态与动作模式肉眼变化（1-2句大白话）</label>
+          <textarea id="fPostureChange" class="textarea"></textarea>
+        </div>
+      </div>
+
+      <!-- 03｜双语与状态蜕变 -->
+      <div class="console-section">
+        <div class="console-sec-title">03｜双语与状态蜕变</div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="fBiFrom">初测双语阶段</label>
+            <select id="fBiFrom" class="select">
+              <option value="零基础启蒙">零基础启蒙</option>
+              <option value="L1 温和启蒙 (30%)">L1 温和启蒙 (30%)</option>
+              <option value="L2 规则互动 (50%)">L2 规则互动 (50%)</option>
+              <option value="L3 自然交流 (70%+)">L3 自然交流 (70%+)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="fBiTo">当前双语阶段</label>
+            <select id="fBiTo" class="select">
+              <option value="L1 温和启蒙 (30%)">L1 温和启蒙 (30%)</option>
+              <option value="L2 规则互动 (50%)">L2 规则互动 (50%)</option>
+              <option value="L3 自然交流 (70%+)">L3 自然交流 (70%+)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="fCmdBefore">初测听懂指令</label>
+            <input type="text" id="fCmdBefore" class="input" placeholder="如：3个" />
+          </div>
+          <div class="form-field">
+            <label for="fCmdAfter">复测听懂指令</label>
+            <input type="text" id="fCmdAfter" class="input" placeholder="如：18个" />
+          </div>
+          <div class="form-field">
+            <label for="fCmdDelta">增幅标签</label>
+            <input type="text" id="fCmdDelta" class="input" placeholder="如：条件反射" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="fBreakthrough">场上真实高光瞬间（英文开口 / 专注抗挫突破）</label>
+          <textarea id="fBreakthrough" class="textarea"></textarea>
+        </div>
+      </div>
+
+      <!-- 04｜下阶段建议与寄语 -->
+      <div class="console-section">
+        <div class="console-sec-title">04｜下阶段建议 / 案例总结</div>
+        <div class="form-field">
+          <label for="fNextPlan">家长版 · 下阶段巩固建议（顺势切入续费）</label>
+          <textarea id="fNextPlan" class="textarea"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="fCaseSummary">案例卡 · 教练复盘总结（给新家长看的核心逻辑）</label>
+          <textarea id="fCaseSummary" class="textarea"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="fQuote">Coach Leo 寄语</label>
+          <textarea id="fQuote" class="textarea"></textarea>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= 右侧：实时杂志风对比卡片预览 ================= -->
+    <main class="preview-stage">
+      <article class="report-card" id="reportCard">
+
+        <!-- 头部 -->
+        <header class="rp-header">
+          <div class="rp-logo-wrap">
+            <img id="rpLogoImg" src="logo.jpg" alt="Leo定制双语体能" />
+            <div class="rp-logo-fallback" id="rpLogoFallback">
+              <div class="rp-logo-fallback-cn">Leo定制双语体能</div>
+            </div>
+          </div>
+          <div class="rp-case-pill" id="pCasePill">真实学员成长案例 · 隐私已脱敏</div>
+          <h1 class="rp-main-title" id="pMainTitle">阶段成长复测报告</h1>
+          <div class="rp-meta-line" id="pMetaLine"></div>
+        </header>
+
+        <!-- 紧凑基础信息条 -->
+        <section class="rp-profile-strip" aria-label="基础档案">
+          <div class="rp-strip-item">
+            <span class="rp-strip-label" id="pNameLabel">学员姓名</span>
+            <span class="rp-strip-val" id="pDisplayName"></span>
+          </div>
+          <div class="rp-strip-item">
+            <span class="rp-strip-label">授课班型</span>
+            <span class="rp-strip-val" id="pFormat"></span>
+          </div>
+          <div class="rp-strip-item">
+            <span class="rp-strip-label">完成周期</span>
+            <span class="rp-strip-val accent" id="pCycleDuration"></span>
+          </div>
+          <div class="rp-strip-item">
+            <span class="rp-strip-label">核心方向</span>
+            <span class="rp-strip-val" id="pFocusTags"></span>
+          </div>
+        </section>
+
+        <!-- 01｜生长与体能实测对比 -->
+        <section class="rp-section">
+          <div class="rp-sec-head">
+            <span class="rp-sec-num">01</span>
+            <span class="rp-sec-cn">生长与体能实测对比</span>
+            <span class="rp-sec-note">初测 ➔ 复测</span>
+          </div>
+
+          <!-- 身高与体重对比 -->
+          <div class="rp-growth-row">
+            <div class="rp-growth-box">
+              <div class="rp-growth-top">
+                <span class="rp-growth-label">身高变化</span>
+                <span class="rp-delta-pill" id="pHDelta"></span>
+              </div>
+              <div class="rp-compare-line">
+                <span class="rp-val-before" id="pHBefore"></span>
+                <span class="rp-arrow">➔</span>
+                <span class="rp-val-after" id="pHAfter"></span>
+              </div>
+            </div>
+            <div class="rp-growth-box">
+              <div class="rp-growth-top">
+                <span class="rp-growth-label">体重与体型</span>
+                <span class="rp-delta-pill" id="pWDelta"></span>
+              </div>
+              <div class="rp-compare-line">
+                <span class="rp-val-before" id="pWBefore"></span>
+                <span class="rp-arrow">➔</span>
+                <span class="rp-val-after" id="pWAfter"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 项精选体能实测 -->
+          <div class="rp-metrics-grid" id="pMetricsGrid"></div>
+
+          <!-- 体态与动作大白话总结 -->
+          <div class="rp-plain-row">
+            <div class="rp-plain-key">体态与动作</div>
+            <div class="rp-plain-val" id="pPostureChange"></div>
+          </div>
+        </section>
+
+        <!-- 02｜双语与状态蜕变 -->
+        <section class="rp-section">
+          <div class="rp-sec-head">
+            <span class="rp-sec-num">02</span>
+            <span class="rp-sec-cn">双语与状态蜕变</span>
+            <span class="rp-sec-note">沉浸听辨 · 自信开口</span>
+          </div>
+
+          <div class="rp-bilingual-grid">
+            <div class="rp-bi-box">
+              <span class="rp-bi-label">双语课堂阶梯跃迁</span>
+              <div class="rp-bi-jump">
+                <span class="rp-bi-from" id="pBiFrom"></span>
+                <span class="rp-arrow">➔</span>
+                <span class="rp-bi-to" id="pBiTo"></span>
+              </div>
+            </div>
+            <div class="rp-bi-box">
+              <div class="rp-growth-top">
+                <span class="rp-bi-label">高频英文指令听辨反应</span>
+                <span class="rp-delta-pill" id="pCmdDelta"></span>
+              </div>
+              <div class="rp-compare-line">
+                <span class="rp-val-before" id="pCmdBefore"></span>
+                <span class="rp-arrow">➔</span>
+                <span class="rp-val-after" id="pCmdAfter" style="font-size: 16px;"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rp-highlight-box">
+            <div class="rp-highlight-tag">场上高光突破</div>
+            <p class="rp-highlight-text" id="pBreakthrough"></p>
+          </div>
+        </section>
+
+        <!-- 03｜下阶段建议 / 案例核心总结 -->
+        <section class="rp-section" style="margin-bottom: 0;">
+          <div class="rp-sec-head">
+            <span class="rp-sec-num">03</span>
+            <span class="rp-sec-cn" id="pSec3Title">下阶段训练建议</span>
+            <span class="rp-sec-note" id="pSec3Note">巩固提升</span>
+          </div>
+          <div class="rp-summary-box" id="pSec3Body"></div>
+        </section>
+
+        <!-- 底部寄语与极简背书 -->
+        <footer class="rp-footer">
+          <p class="rp-quote" id="pQuote"></p>
+          <div class="rp-endorse-line">
+            <strong>Coach Leo</strong>因材施炼 · 用双语看世界
+          </div>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- 高清长图导出弹窗 -->
+  <div class="modal-overlay" id="pngModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">微信高清长图已生成</div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-tip" id="modalTip">手机端长按下方图片保存发给家长，电脑端直接点击下方下载</div>
+      <div class="modal-img-wrap">
+        <img id="exportedPngImg" alt="Leo定制双语体能复测对比图" />
+      </div>
+      <div class="modal-footer-btns">
+        <button type="button" class="btn btn-primary" id="downloadPngBtn">下载高清长图 (PNG)</button>
+        <button type="button" class="btn btn-outline" id="closeModalBtn2">返回编辑</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="exportCanvas"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 默认示例数据（覆盖生长 + 4项常用体测 + 双语蜕变 + 脱敏双版本）
+      // =========================================================================
+      const SAMPLE_DATA = {
+        realName: '小宇 / Ryan',
+        caseAlias: '6岁男孩 · R同学',
+        serial: 'NO.202612-01',
+        age: '6岁6个月',
+        startDate: '2026-10-08',
+        endDate: '2026-12-08',
+        cycleDuration: '8 节课 · 约 2 个月',
+        format: '1v1 深度定制',
+        focusTags: '长高体能 · 体态 · 双语',
+        hBefore: '121.0',
+        hAfter: '123.2',
+        hDelta: '',
+        wBefore: '22.5',
+        wAfter: '22.8',
+        wDelta: '更精瘦结实',
+        metrics: [
+          { name: '立定跳远（下肢爆发）', unit: 'cm', before: '112', after: '130', delta: '', lowerBetter: false },
+          { name: '单脚站立平衡（核心）', unit: '秒', before: '8',   after: '25',  delta: '', lowerBetter: false },
+          { name: '1 分钟跳绳（协调心肺）', unit: '个', before: '65',  after: '112', delta: '', lowerBetter: false },
+          { name: '坐位体前屈（柔韧长高）', unit: 'cm', before: '-2',  after: '+6',  delta: '', lowerBetter: false }
+        ],
+        postureChange: '跳起落地从“咚咚砸地”变得像小猫一样轻盈缓冲，跑步时的轻微膝盖内扣明显改善，站姿更挺拔。',
+        biFrom: 'L1 温和启蒙 (30%)',
+        biTo: 'L2 规则互动 (50%)',
+        cmdBefore: '3 个',
+        cmdAfter: '18 个',
+        cmdDelta: '自然条件反射',
+        breakthrough: '从第一节课有点慢热躲在妈妈身后，到现在不仅能直接听懂颜色和方向组合英文指令，赢下接力闯关还会主动跑来击掌大声喊 “Coach Leo, one more!”。',
+        nextPlan: '前 8 节已经把核心稳控与双语好感稳稳立住；下一周期建议保持每周 2 次节奏，逐步加入多方向变向跑跳与更丰富的英文规则互动，同步配合纵向长高拉伸，把优势彻底巩固。',
+        caseSummary: '针对 6 岁慢热、基础体态偏弱但骨子里有韧劲的孩子，先用游戏化规则消除陌生感，再在体能动作里同步纠偏落地缓冲与柔韧拉伸，8 节课实现体测与双语开口双向突破。',
+        quote: '最好的成长不是和别人比快慢，而是回头看两个月前的自己，每一步流汗都算数。'
+      };
+
+      // =========================================================================
+      // 2. DOM 引用与状态
+      // =========================================================================
+      const modeParentBtn = document.getElementById('modeParentBtn');
+      const modeCaseBtn = document.getElementById('modeCaseBtn');
+      const modeBanner = document.getElementById('modeBanner');
+
+      const rpLogoImg = document.getElementById('rpLogoImg');
+      const rpLogoFallback = document.getElementById('rpLogoFallback');
+      const logoFileInput = document.getElementById('logoFileInput');
+      const logoStatusText = document.getElementById('logoStatusText');
+      const logoScaleSlider = document.getElementById('logoScaleSlider');
+      const logoScaleVal = document.getElementById('logoScaleVal');
+
+      const exportCanvas = document.getElementById('exportCanvas');
+      const pngModal = document.getElementById('pngModal');
+      const exportedPngImg = document.getElementById('exportedPngImg');
+      const toastEl = document.getElementById('toast');
+
+      let isCaseMode = false;
+      let isLogoReady = false;
+      let logoMaxHeight = 185;
+      let toastTimer = null;
+
+      // =========================================================================
+      // 3. Toast、Logo 加载与尺寸滑块
+      // =========================================================================
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function applyLogoSize(sizePx) {
+        logoMaxHeight = Number(sizePx) || 185;
+        rpLogoImg.style.maxHeight = `${logoMaxHeight}px`;
+        rpLogoImg.style.maxWidth = `${Math.round(logoMaxHeight * 2.1)}px`;
+        logoScaleVal.textContent = `${logoMaxHeight}px`;
+      }
+
+      logoScaleSlider.addEventListener('input', function () {
+        applyLogoSize(this.value);
+      });
+
+      function onLogoLoaded() {
+        if (rpLogoImg.naturalWidth > 0) {
+          isLogoReady = true;
+          rpLogoImg.style.display = 'block';
+          rpLogoFallback.classList.remove('visible');
+          logoStatusText.textContent = '已原比例加载真实 Logo';
+        }
+      }
+
+      function onLogoError() {
+        isLogoReady = false;
+        rpLogoImg.style.display = 'none';
+        rpLogoFallback.classList.add('visible');
+        logoStatusText.textContent = '未检测到同目录 logo.jpg，可手动选择';
+      }
+
+      rpLogoImg.addEventListener('load', onLogoLoaded);
+      rpLogoImg.addEventListener('error', onLogoError);
+
+      if (rpLogoImg.complete) {
+        if (rpLogoImg.naturalWidth > 0) onLogoLoaded();
+        else onLogoError();
+      }
+
+      logoFileInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          rpLogoImg.src = evt.target.result;
+          showToast('已加载本地真实 Logo（原比例无损）');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // =========================================================================
+      // 4. 一键脱敏模式切换
+      // =========================================================================
+      function setMode(caseMode) {
+        isCaseMode = !!caseMode;
+        modeParentBtn.classList.toggle('active', !isCaseMode);
+        modeCaseBtn.classList.toggle('active', isCaseMode);
+        modeCaseBtn.classList.toggle('case-active', isCaseMode);
+
+        if (isCaseMode) {
+          modeBanner.innerHTML = '当前为<strong>【一键脱敏案例卡】</strong>：已自动隐藏真实姓名与具体日期，替换为脱敏代称与训练周期，可直接存进案例墙或发给咨询体验课的新家长。';
+        } else {
+          modeBanner.innerHTML = '当前为<strong>【家长专属复测报告】</strong>：展示真实姓名与精确复测日期，适合发给在训妈妈锁死续费与促成朋友圈晒娃。点击顶部可 1 秒切换脱敏案例卡。';
+        }
+        renderPreview();
+      }
+
+      modeParentBtn.addEventListener('click', () => {
+        setMode(false);
+        showToast('已切换为：家长专属复测报告');
+      });
+
+      modeCaseBtn.addEventListener('click', () => {
+        setMode(true);
+        showToast('已开启隐私脱敏：真实学员案例卡');
+      });
+
+      // =========================================================================
+      // 5. 构建 4 项自定义体测编辑区
+      // =========================================================================
+      function buildMetricEditors() {
+        const container = document.getElementById('metricEditorsContainer');
+        container.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const card = document.createElement('div');
+          card.className = 'metric-editor-card';
+          card.innerHTML = `
+            <div class="metric-editor-head">
+              <span>体测项目 0${i + 1}</span>
+              <label class="metric-dir-toggle">
+                <input type="checkbox" id="mLower${i}" />
+                <span>越小越好（如折返跑秒数）</span>
+              </label>
+            </div>
+            <div class="form-grid-2" style="margin-bottom: 8px;">
+              <div class="form-field" style="margin:0;">
+                <label for="mName${i}">项目名称</label>
+                <input type="text" id="mName${i}" class="input" />
+              </div>
+              <div class="form-field" style="margin:0;">
+                <label for="mUnit${i}">单位（如 cm / 秒 / 个）</label>
+                <input type="text" id="mUnit${i}" class="input" />
+              </div>
+            </div>
+            <div class="form-grid-3">
+              <div class="form-field" style="margin:0;">
+                <label for="mBefore${i}">初测数值</label>
+                <input type="text" id="mBefore${i}" class="input" />
+              </div>
+              <div class="form-field" style="margin:0;">
+                <label for="mAfter${i}">复测数值</label>
+                <input type="text" id="mAfter${i}" class="input" />
+              </div>
+              <div class="form-field" style="margin:0;">
+                <label for="mDelta${i}">变化标签(可留空)</label>
+                <input type="text" id="mDelta${i}" class="input" placeholder="自动算" />
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        }
+      }
+
+      // 自动计算数值变化幅度（支持小数、正负号及“越小越好”计时类项目）
+      function computeDeltaLabel(beforeStr, afterStr, unit, manualDelta, lowerBetter) {
+        if (manualDelta && manualDelta.trim()) return manualDelta.trim();
+        const b = parseFloat(String(beforeStr).replace(/[^\d.-]/g, ''));
+        const a = parseFloat(String(afterStr).replace(/[^\d.-]/g, ''));
+        if (isNaN(b) || isNaN(a)) return '稳步提升';
+        const diff = a - b;
+        if (Math.abs(diff) < 0.0001) return '保持稳定';
+        const absRounded = Number(Math.abs(diff).toFixed(1));
+        const u = unit ? ` ${unit}` : '';
+        if (lowerBetter) {
+          return diff < 0 ? `提速 ${absRounded}${u}` : `+${absRounded}${u}`;
+        }
+        return diff > 0 ? `+${absRounded}${u}` : `-${absRounded}${u}`;
+      }
+
+      function formatValWithUnit(valStr, unit) {
+        const v = String(valStr || '').trim();
+        if (!v) return '—';
+        if (!unit) return v;
+        return v.endsWith(unit) ? v : `${v}${unit}`;
+      }
+
+      // =========================================================================
+      // 6. 表单数据绑定与实时渲染
+      // =========================================================================
+      function setFormFromData(d) {
+        document.getElementById('fRealName').value = d.realName || '';
+        document.getElementById('fCaseAlias').value = d.caseAlias || '';
+        document.getElementById('fSerial').value = d.serial || '';
+        document.getElementById('fAge').value = d.age || '';
+        document.getElementById('fStartDate').value = d.startDate || '';
+        document.getElementById('fEndDate').value = d.endDate || '';
+        document.getElementById('fCycleDuration').value = d.cycleDuration || '';
+        document.getElementById('fFormat').value = d.format || '1v1 深度定制';
+        document.getElementById('fFocusTags').value = d.focusTags || '';
+
+        document.getElementById('fHBefore').value = d.hBefore || '';
+        document.getElementById('fHAfter').value = d.hAfter || '';
+        document.getElementById('fHDelta').value = d.hDelta || '';
+        document.getElementById('fWBefore').value = d.wBefore || '';
+        document.getElementById('fWAfter').value = d.wAfter || '';
+        document.getElementById('fWDelta').value = d.wDelta || '';
+
+        (d.metrics || []).forEach((m, i) => {
+          if (i >= 4) return;
+          document.getElementById(`mName${i}`).value = m.name || '';
+          document.getElementById(`mUnit${i}`).value = m.unit || '';
+          document.getElementById(`mBefore${i}`).value = m.before || '';
+          document.getElementById(`mAfter${i}`).value = m.after || '';
+          document.getElementById(`mDelta${i}`).value = m.delta || '';
+          document.getElementById(`mLower${i}`).checked = !!m.lowerBetter;
+        });
+
+        document.getElementById('fPostureChange').value = d.postureChange || '';
+        document.getElementById('fBiFrom').value = d.biFrom || 'L1 温和启蒙 (30%)';
+        document.getElementById('fBiTo').value = d.biTo || 'L2 规则互动 (50%)';
+        document.getElementById('fCmdBefore').value = d.cmdBefore || '';
+        document.getElementById('fCmdAfter').value = d.cmdAfter || '';
+        document.getElementById('fCmdDelta').value = d.cmdDelta || '';
+        document.getElementById('fBreakthrough').value = d.breakthrough || '';
+
+        document.getElementById('fNextPlan').value = d.nextPlan || '';
+        document.getElementById('fCaseSummary').value = d.caseSummary || '';
+        document.getElementById('fQuote').value = d.quote || '';
+
+        renderPreview();
+      }
+
+      function getFormData() {
+        const realName = document.getElementById('fRealName').value.trim() || '—';
+        const caseAlias = document.getElementById('fCaseAlias').value.trim() || '匿名学员';
+        const age = document.getElementById('fAge').value.trim();
+        const serial = document.getElementById('fSerial').value.trim() || 'NO.202612-01';
+        const startRaw = document.getElementById('fStartDate').value;
+        const endRaw = document.getElementById('fEndDate').value;
+        const startDot = startRaw ? startRaw.replace(/-/g, '.') : '—';
+        const endDot = endRaw ? endRaw.replace(/-/g, '.') : '—';
+        const cycleDuration = document.getElementById('fCycleDuration').value.trim() || '8 节课';
+
+        const hBeforeRaw = document.getElementById('fHBefore').value.trim();
+        const hAfterRaw = document.getElementById('fHAfter').value.trim();
+        const hDeltaManual = document.getElementById('fHDelta').value.trim();
+
+        const wBeforeRaw = document.getElementById('fWBefore').value.trim();
+        const wAfterRaw = document.getElementById('fWAfter').value.trim();
+        const wDeltaManual = document.getElementById('fWDelta').value.trim();
+
+        const metrics = [];
+        for (let i = 0; i < 4; i++) {
+          const name = document.getElementById(`mName${i}`).value.trim() || `体测项目 ${i + 1}`;
+          const unit = document.getElementById(`mUnit${i}`).value.trim();
+          const before = document.getElementById(`mBefore${i}`).value.trim();
+          const after = document.getElementById(`mAfter${i}`).value.trim();
+          const deltaManual = document.getElementById(`mDelta${i}`).value.trim();
+          const lowerBetter = document.getElementById(`mLower${i}`).checked;
+          metrics.push({
+            name,
+            unit,
+            beforeDisp: formatValWithUnit(before, unit),
+            afterDisp: formatValWithUnit(after, unit),
+            deltaDisp: computeDeltaLabel(before, after, unit, deltaManual, lowerBetter)
+          });
+        }
+
+        const displayName = isCaseMode ? caseAlias : (age ? `${realName}（${age}）` : realName);
+        const mainTitle = isCaseMode ? '真实学员成长案例' : '阶段成长复测报告';
+        const metaLine = isCaseMode
+          ? `案例编号 ${serial}   ·   训练周期 ${cycleDuration}`
+          : `${serial}   ·   对比周期 ${startDot} — ${endDot}`;
+
+        return {
+          isCaseMode,
+          serial,
+          realName,
+          caseAlias,
+          displayName,
+          nameLabel: isCaseMode ? '学员画像' : '学员姓名',
+          mainTitle,
+          metaLine,
+          format: document.getElementById('fFormat').value || '1v1 深度定制',
+          cycleDuration,
+          focusTags: document.getElementById('fFocusTags').value.trim() || '体能 · 双语',
+          hBeforeDisp: formatValWithUnit(hBeforeRaw, 'cm'),
+          hAfterDisp: formatValWithUnit(hAfterRaw, 'cm'),
+          hDeltaDisp: computeDeltaLabel(hBeforeRaw, hAfterRaw, 'cm', hDeltaManual, false),
+          wBeforeDisp: formatValWithUnit(wBeforeRaw, 'kg'),
+          wAfterDisp: formatValWithUnit(wAfterRaw, 'kg'),
+          wDeltaDisp: computeDeltaLabel(wBeforeRaw, wAfterRaw, 'kg', wDeltaManual, false),
+          metrics,
+          postureChange: document.getElementById('fPostureChange').value.trim() || '—',
+          biFrom: document.getElementById('fBiFrom').value,
+          biTo: document.getElementById('fBiTo').value,
+          cmdBefore: document.getElementById('fCmdBefore').value.trim() || '—',
+          cmdAfter: document.getElementById('fCmdAfter').value.trim() || '—',
+          cmdDelta: document.getElementById('fCmdDelta').value.trim() || '明显提升',
+          breakthrough: document.getElementById('fBreakthrough').value.trim() || '—',
+          sec3Title: isCaseMode ? '案例核心复盘' : '下阶段训练建议',
+          sec3Note: isCaseMode ? '因材施炼方法论' : '稳步巩固提升',
+          sec3Body: isCaseMode
+            ? (document.getElementById('fCaseSummary').value.trim() || '—')
+            : (document.getElementById('fNextPlan').value.trim() || '—'),
+          quote: document.getElementById('fQuote').value.trim() || '—'
+        };
+      }
+
+      function renderPreview() {
+        const d = getFormData();
+
+        document.getElementById('pCasePill').classList.toggle('visible', d.isCaseMode);
+        document.getElementById('pMainTitle').textContent = d.mainTitle;
+        document.getElementById('pMetaLine').textContent = d.metaLine;
+
+        document.getElementById('pNameLabel').textContent = d.nameLabel;
+        document.getElementById('pDisplayName').textContent = d.displayName;
+        document.getElementById('pFormat').textContent = d.format;
+        document.getElementById('pCycleDuration').textContent = d.cycleDuration;
+        document.getElementById('pFocusTags').textContent = d.focusTags;
+
+        document.getElementById('pHBefore').textContent = d.hBeforeDisp;
+        document.getElementById('pHAfter').textContent = d.hAfterDisp;
+        document.getElementById('pHDelta').textContent = d.hDeltaDisp;
+
+        document.getElementById('pWBefore').textContent = d.wBeforeDisp;
+        document.getElementById('pWAfter').textContent = d.wAfterDisp;
+        document.getElementById('pWDelta').textContent = d.wDeltaDisp;
+
+        const mGrid = document.getElementById('pMetricsGrid');
+        mGrid.innerHTML = '';
+        d.metrics.forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'rp-metric-card';
+          card.innerHTML = `
+            <div class="rp-metric-top">
+              <span class="rp-metric-name">${m.name}</span>
+              <span class="rp-delta-pill">${m.deltaDisp}</span>
+            </div>
+            <div class="rp-compare-line">
+              <span class="rp-val-before">${m.beforeDisp}</span>
+              <span class="rp-arrow">➔</span>
+              <span class="rp-val-after">${m.afterDisp}</span>
+            </div>
+          `;
+          mGrid.appendChild(card);
+        });
+
+        document.getElementById('pPostureChange').textContent = d.postureChange;
+
+        document.getElementById('pBiFrom').textContent = d.biFrom;
+        document.getElementById('pBiTo').textContent = d.biTo;
+        document.getElementById('pCmdBefore').textContent = d.cmdBefore;
+        document.getElementById('pCmdAfter').textContent = d.cmdAfter;
+        document.getElementById('pCmdDelta').textContent = d.cmdDelta;
+        document.getElementById('pBreakthrough').textContent = d.breakthrough;
+
+        document.getElementById('pSec3Title').textContent = d.sec3Title;
+        document.getElementById('pSec3Note').textContent = d.sec3Note;
+        document.getElementById('pSec3Body').textContent = d.sec3Body;
+        document.getElementById('pQuote').textContent = d.quote;
+      }
+
+      document.querySelector('.console-panel').addEventListener('input', function (e) {
+        if (e.target.id === 'syncInput' || e.target.id === 'logoFileInput') return;
+        renderPreview();
+      });
+
+      document.querySelector('.console-panel').addEventListener('change', function (e) {
+        if (e.target.id === 'syncInput' || e.target.id === 'logoFileInput') return;
+        renderPreview();
+      });
+
+      // =========================================================================
+      // 7. 一键同步与 AI 提炼指令
+      // =========================================================================
+      const AI_PROMPT_TEMPLATE = `请根据【学员初测档案】与【阶段复测记录】，用简洁温暖的大白话整理一份阶段成长对比数据（同时准备好家长版与脱敏案例版），严格按以下格式逐行输出：
+
+学员姓名：
+脱敏代称：（如：6岁男孩 · R同学）
+当前年龄：
+完成周期：（如：8 节课 · 约 2 个月）
+授课班型：1v1 深度定制 / 2–4人精品小团
+核心方向：（如：长高体能 · 体态 · 双语）
+初测身高：
+复测身高：
+初测体重：
+复测体重：
+体型变化标签：（如：更精瘦结实）
+体测1名称：立定跳远（下肢爆发）
+体测1单位：cm
+体测1初测：
+体测1复测：
+体测2名称：单脚站立平衡（核心）
+体测2单位：秒
+体测2初测：
+体测2复测：
+体测3名称：1 分钟跳绳（协调心肺）
+体测3单位：个
+体测3初测：
+体测3复测：
+体测4名称：坐位体前屈（柔韧长高）
+体测4单位：cm
+体测4初测：
+体测4复测：
+体态与动作变化：（1-2句大白话）
+初测双语阶段：零基础启蒙 / L1 温和启蒙 (30%) / L2 规则互动 (50%)
+当前双语阶段：L1 温和启蒙 (30%) / L2 规则互动 (50%) / L3 自然交流 (70%+)
+初测听懂指令：（如：3 个）
+复测听懂指令：（如：18 个）
+增幅标签：（如：自然条件反射）
+场上高光突破：（1-2句具体画面或孩子说出的英文短句）
+下阶段建议：（给在训妈妈看，自然过渡续费）
+案例复盘总结：（给咨询新家长看，客观说明训练方法与变化）
+教练寄语：（1句温暖的话）`;
+
+      function copyText(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? msg : '复制失败，请手动复制');
+        } catch (err) {
+          showToast('复制失败，请手动复制');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('copyAiPromptBtn').addEventListener('click', function () {
+        copyText(AI_PROMPT_TEMPLATE, '已复制复测对比 AI 提炼指令');
+      });
+
+      document.getElementById('parseSyncBtn').addEventListener('click', function () {
+        const raw = document.getElementById('syncInput').value.trim();
+        if (!raw) {
+          showToast('请先粘贴整理好的复测对比文本');
+          return;
+        }
+        const lines = raw.split(/\r?\n/).map((l) => l.replace(/^[•·\-\*\s]+/, '').trim()).filter(Boolean);
+        const map = {};
+        lines.forEach((line) => {
+          const m = line.match(/^([^：:]+)[：:]\s*(.+)$/);
+          if (m) map[m[1].trim()] = m[2].trim();
+        });
+
+        let count = 0;
+        const setVal = (id, val) => {
+          if (val !== undefined && val !== '') {
+            document.getElementById(id).value = val;
+            count++;
+          }
+        };
+
+        if (map['学员姓名'] || map['孩子姓名']) setVal('fRealName', map['学员姓名'] || map['孩子姓名']);
+        if (map['脱敏代称']) setVal('fCaseAlias', map['脱敏代称']);
+        if (map['当前年龄'] || map['年龄']) setVal('fAge', map['当前年龄'] || map['年龄']);
+        if (map['完成周期'] || map['训练周期']) setVal('fCycleDuration', map['完成周期'] || map['训练周期']);
+        if (map['授课班型']) {
+          setVal('fFormat', map['授课班型'].includes('小团') ? '2–4人精品小团' : '1v1 深度定制');
+        }
+        if (map['核心方向']) setVal('fFocusTags', map['核心方向']);
+
+        if (map['初测身高']) setVal('fHBefore', map['初测身高'].replace(/cm/i, '').trim());
+        if (map['复测身高']) setVal('fHAfter', map['复测身高'].replace(/cm/i, '').trim());
+        if (map['初测体重']) setVal('fWBefore', map['初测体重'].replace(/kg/i, '').trim());
+        if (map['复测体重']) setVal('fWAfter', map['复测体重'].replace(/kg/i, '').trim());
+        if (map['体型变化标签']) setVal('fWDelta', map['体型变化标签']);
+
+        for (let i = 0; i < 4; i++) {
+          const idx = i + 1;
+          if (map[`体测${idx}名称`]) setVal(`mName${i}`, map[`体测${idx}名称`]);
+          if (map[`体测${idx}单位`]) setVal(`mUnit${i}`, map[`体测${idx}单位`]);
+          if (map[`体测${idx}初测`]) setVal(`mBefore${i}`, map[`体测${idx}初测`]);
+          if (map[`体测${idx}复测`]) setVal(`mAfter${i}`, map[`体测${idx}复测`]);
+          if (map[`体测${idx}变化`]) setVal(`mDelta${i}`, map[`体测${idx}变化`]);
+        }
+
+        if (map['体态与动作变化']) setVal('fPostureChange', map['体态与动作变化']);
+        const matchBi = (str, fallback) => {
+          if (!str) return fallback;
+          if (str.includes('零基础')) return '零基础启蒙';
+          if (str.includes('L3') || str.includes('70%')) return 'L3 自然交流 (70%+)';
+          if (str.includes('L2') || str.includes('50%')) return 'L2 规则互动 (50%)';
+          return 'L1 温和启蒙 (30%)';
+        };
+        if (map['初测双语阶段']) setVal('fBiFrom', matchBi(map['初测双语阶段'], 'L1 温和启蒙 (30%)'));
+        if (map['当前双语阶段']) setVal('fBiTo', matchBi(map['当前双语阶段'], 'L2 规则互动 (50%)'));
+
+        if (map['初测听懂指令']) setVal('fCmdBefore', map['初测听懂指令']);
+        if (map['复测听懂指令']) setVal('fCmdAfter', map['复测听懂指令']);
+        if (map['增幅标签']) setVal('fCmdDelta', map['增幅标签']);
+        if (map['场上高光突破']) setVal('fBreakthrough', map['场上高光突破']);
+        if (map['下阶段建议']) setVal('fNextPlan', map['下阶段建议']);
+        if (map['案例复盘总结']) setVal('fCaseSummary', map['案例复盘总结']);
+        if (map['教练寄语']) setVal('fQuote', map['教练寄语']);
+
+        renderPreview();
+        showToast(count > 0 ? `已同步 ${count} 项复测数据` : '未识别到标准字段，请检查粘贴内容');
+      });
+
+      document.getElementById('resetSampleBtn').addEventListener('click', function () {
+        setFormFromData(SAMPLE_DATA);
+        showToast('已恢复复测示例');
+      });
+
+      document.getElementById('printPdfBtn').addEventListener('click', function () {
+        window.print();
+      });
+
+      // =========================================================================
+      // 8. 原生 HTML5 Canvas 1800px 微信高清长图导出（双模式 100% 同步）
+      // =========================================================================
+      const FONT_SERIF = '"Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif';
+      const FONT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", Arial, sans-serif';
+
+      function wrapLines(ctx, text, maxW) {
+        const chars = String(text || '—').split('');
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch === '\n') {
+            lines.push(cur);
+            cur = '';
+            continue;
+          }
+          const test = cur + ch;
+          if (ctx.measureText(test).width > maxW && cur.length > 0) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : ['—'];
+      }
+
+      function rRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawProgressCanvas(data, includeLogo) {
+        const W = 900;
+        const DPR = 2;
+        const padX = 60;
+        const innerW = W - padX * 2;
+        const ctx = exportCanvas.getContext('2d');
+
+        const measure = (font, text, maxW) => {
+          ctx.font = font;
+          return wrapLines(ctx, text, maxW);
+        };
+
+        // Logo 原比例计算（与预览滑块同步）
+        let logoW = 0, logoH = 0;
+        const canDrawLogo = includeLogo && isLogoReady && rpLogoImg.naturalWidth > 0;
+        if (canDrawLogo) {
+          const canvasMaxH = Math.round(logoMaxHeight * 1.25);
+          const canvasMaxW = Math.round(canvasMaxH * 2.1);
+          const scale = Math.min(canvasMaxW / rpLogoImg.naturalWidth, canvasMaxH / rpLogoImg.naturalHeight);
+          logoW = rpLogoImg.naturalWidth * scale;
+          logoH = rpLogoImg.naturalHeight * scale;
+        }
+
+        // --- Pass 1：精确计算各板块高度 ---
+        const topMargin = canDrawLogo ? 22 : 46;
+        const casePillH = data.isCaseMode ? 36 : 0;
+        const headerH = (canDrawLogo ? logoH + 10 : 48) + casePillH + 82;
+
+        // 紧凑信息条（4列单行，支持换行）
+        const col4W = (innerW - 56) / 4;
+        const p1Lines = measure(`600 15.5px ${FONT_SANS}`, data.displayName, col4W);
+        const p2Lines = measure(`600 15.5px ${FONT_SANS}`, data.format, col4W);
+        const p3Lines = measure(`600 15.5px ${FONT_SANS}`, data.cycleDuration, col4W);
+        const p4Lines = measure(`600 15.5px ${FONT_SANS}`, data.focusTags, col4W);
+        const stripMaxLines = Math.max(p1Lines.length, p2Lines.length, p3Lines.length, p4Lines.length);
+        const stripH = 26 + 22 + stripMaxLines * 22 + 16;
+
+        // 01｜生长与体能实测对比
+        const growthRowH = 92;
+        const metricRowH = 92;
+        const postureLines = measure(`16.5px ${FONT_SANS}`, data.postureChange, innerW - 120);
+        const postureH = postureLines.length * 26 + 10;
+        const sec1H = 40 + growthRowH + 14 + (metricRowH * 2 + 14) + 18 + postureH + 28;
+
+        // 02｜双语与状态蜕变
+        const biBoxH = 92;
+        const btLines = measure(`16.5px ${FONT_SANS}`, data.breakthrough, innerW - 36);
+        const btBoxH = btLines.length * 27 + 44;
+        const sec2H = 40 + biBoxH + 16 + btBoxH + 30;
+
+        // 03｜下阶段建议 / 案例复盘
+        const sec3Lines = measure(`16.5px ${FONT_SANS}`, data.sec3Body, innerW - 36);
+        const sec3BoxH = sec3Lines.length * 27 + 34;
+        const sec3H = 40 + sec3BoxH + 24;
+
+        // 底部寄语与背书
+        const quoteLines = measure(`italic 18px ${FONT_SERIF}`, `“ ${data.quote} ”`, innerW - 80);
+        const footerH = quoteLines.length * 30 + 78;
+
+        const totalH = topMargin + headerH + stripH + 32 + sec1H + sec2H + sec3H + footerH + 32;
+
+        // --- Pass 2：高保真绘制 ---
+        exportCanvas.width = W * DPR;
+        exportCanvas.height = totalH * DPR;
+        ctx.scale(DPR, DPR);
+
+        // 纯白底 + 顶边香槟金细线
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, totalH);
+        ctx.fillStyle = '#B99E7A';
+        ctx.fillRect(0, 0, W, 5);
+
+        let y = topMargin;
+
+        // Logo
+        if (canDrawLogo) {
+          ctx.drawImage(rpLogoImg, (W - logoW) / 2, y, logoW, logoH);
+          y += logoH + 10;
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#B99E7A';
+          ctx.font = `600 28px ${FONT_SERIF}`;
+          ctx.fillText('Leo定制双语体能', W / 2, y + 28);
+          y += 48;
+        }
+
+        // 脱敏标识胶囊（仅案例卡模式显示）
+        if (data.isCaseMode) {
+          const pillText = '真实学员成长案例 · 隐私已脱敏';
+          ctx.font = `500 13.5px ${FONT_SANS}`;
+          const pw = ctx.measureText(pillText).width + 32;
+          rRect(ctx, (W - pw) / 2, y, pw, 26, 13);
+          ctx.fillStyle = '#F4EFE6';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(185, 158, 122, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#967B57';
+          ctx.fillText(pillText, W / 2, y + 18);
+          y += casePillH;
+        }
+
+        // 主标题与编号日期
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1F1F1F';
+        ctx.font = `600 29px ${FONT_SERIF}`;
+        ctx.fillText(data.mainTitle, W / 2, y + 24);
+        y += 46;
+
+        ctx.fillStyle = '#8C8C8C';
+        ctx.font = `14.5px ${FONT_SANS}`;
+        ctx.fillText(data.metaLine, W / 2, y + 10);
+        y += 36;
+
+        // 紧凑信息条
+        ctx.fillStyle = '#FAF8F5';
+        ctx.fillRect(padX, y, innerW, stripH);
+        ctx.strokeStyle = '#EAE6DF';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(W - padX, y);
+        ctx.moveTo(padX, y + stripH);
+        ctx.lineTo(W - padX, y + stripH);
+        ctx.stroke();
+
+        const stripCols = [
+          { label: data.nameLabel, lines: p1Lines, accent: false },
+          { label: '授课班型', lines: p2Lines, accent: false },
+          { label: '完成周期', lines: p3Lines, accent: true },
+          { label: '核心方向', lines: p4Lines, accent: false }
+        ];
+        stripCols.forEach((col, idx) => {
+          const cx = padX + 18 + idx * (col4W + 8);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#8C8C8C';
+          ctx.font = `13px ${FONT_SANS}`;
+          ctx.fillText(col.label, cx, y + 24);
+
+          ctx.fillStyle = col.accent ? '#967B57' : '#1F1F1F';
+          ctx.font = `600 15.5px ${FONT_SANS}`;
+          col.lines.forEach((ln, li) => {
+            ctx.fillText(ln, cx, y + 48 + li * 22);
+          });
+        });
+        y += stripH + 32;
+
+        // 区块标题绘制辅助
+        const drawSecHead = (num, title, note) => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#B99E7A';
+          ctx.font = `700 20px ${FONT_SERIF}`;
+          ctx.fillText(num, padX, y);
+
+          ctx.fillStyle = '#1F1F1F';
+          ctx.font = `600 20px ${FONT_SERIF}`;
+          ctx.fillText(title, padX + 34, y);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#8C8C8C';
+          ctx.font = `13.5px ${FONT_SANS}`;
+          ctx.fillText(note, W - padX, y);
+
+          y += 14;
+          ctx.strokeStyle = '#EAE6DF';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padX, y);
+          ctx.lineTo(W - padX, y);
+          ctx.stroke();
+          y += 26;
+        };
+
+        // 胶囊徽章绘制辅助
+        const drawPillRight = (rightX, topY, text) => {
+          ctx.font = `600 13.5px ${FONT_SANS}`;
+          const tw = ctx.measureText(text).width + 22;
+          rRect(ctx, rightX - tw, topY, tw, 24, 12);
+          ctx.fillStyle = '#F4EFE6';
+          ctx.fill();
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#967B57';
+          ctx.fillText(text, rightX - tw / 2, topY + 16.5);
+        };
+
+        // 对比卡片绘制辅助
+        const drawCompareBox = (bx, by, bw, bh, bg, label, delta, beforeVal, afterVal) => {
+          rRect(ctx, bx, by, bw, bh, 10);
+          ctx.fillStyle = bg;
+          ctx.fill();
+          ctx.strokeStyle = '#EAE6DF';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#1F1F1F';
+          ctx.font = `600 15.5px ${FONT_SANS}`;
+          ctx.fillText(label, bx + 18, by + 30);
+
+          drawPillRight(bx + bw - 16, by + 13, delta);
+
+          let cx = bx + 18;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#8C8C8C';
+          ctx.font = `16.5px ${FONT_SANS}`;
+          ctx.fillText(beforeVal, cx, by + 68);
+          cx += ctx.measureText(beforeVal).width + 12;
+
+          ctx.fillStyle = '#B99E7A';
+          ctx.font = `600 15px ${FONT_SANS}`;
+          ctx.fillText('➔', cx, by + 67);
+          cx += ctx.measureText('➔').width + 12;
+
+          ctx.fillStyle = '#1F1F1F';
+          ctx.font = `700 23px ${FONT_SANS}`;
+          ctx.fillText(afterVal, cx, by + 69);
+        };
+
+        // --- 01｜生长与体能实测对比 ---
+        drawSecHead('01', '生长与体能实测对比', '初测 ➔ 复测');
+
+        const halfW = (innerW - 16) / 2;
+        drawCompareBox(padX, y, halfW, growthRowH, '#FAF8F5', '身高变化', data.hDeltaDisp, data.hBeforeDisp, data.hAfterDisp);
+        drawCompareBox(padX + halfW + 16, y, halfW, growthRowH, '#FAF8F5', '体重与体型', data.wDeltaDisp, data.wBeforeDisp, data.wAfterDisp);
+        y += growthRowH + 14;
+
+        data.metrics.forEach((m, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const mx = padX + col * (halfW + 16);
+          const my = y + row * (metricRowH + 14);
+          drawCompareBox(mx, my, halfW, metricRowH, '#FFFFFF', m.name, m.deltaDisp, m.beforeDisp, m.afterDisp);
+        });
+        y += metricRowH * 2 + 14 + 18;
+
+        // 体态与动作大白话
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1F1F1F';
+        ctx.font = `600 16px ${FONT_SANS}`;
+        ctx.fillText('体态与动作', padX + 4, y + 18);
+
+        ctx.fillStyle = '#595959';
+        ctx.font = `16.5px ${FONT_SANS}`;
+        postureLines.forEach((ln, idx) => {
+          ctx.fillText(ln, padX + 114, y + 18 + idx * 26);
+        });
+        y += postureH + 28;
+
+        // --- 02｜双语与状态蜕变 ---
+        drawSecHead('02', '双语与状态蜕变', '沉浸听辨 · 自信开口');
+
+        const biLeftW = Math.round(innerW * 0.53);
+        const biRightW = innerW - biLeftW - 16;
+
+        // 左盒：双语阶梯跃迁
+        rRect(ctx, padX, y, biLeftW, biBoxH, 10);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = '#EAE6DF';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#8C8C8C';
+        ctx.font = `14px ${FONT_SANS}`;
+        ctx.fillText('双语课堂阶梯跃迁', padX + 18, y + 29);
+
+        let bix = padX + 18;
+        ctx.fillStyle = '#8C8C8C';
+        ctx.font = `16px ${FONT_SANS}`;
+        ctx.fillText(data.biFrom, bix, y + 66);
+        bix += ctx.measureText(data.biFrom).width + 10;
+
+        ctx.fillStyle = '#B99E7A';
+        ctx.font = `600 15px ${FONT_SANS}`;
+        ctx.fillText('➔', bix, y + 65);
+        bix += ctx.measureText('➔').width + 10;
+
+        ctx.fillStyle = '#967B57';
+        ctx.font = `600 17px ${FONT_SANS}`;
+        ctx.fillText(data.biTo, bix, y + 66);
+
+        // 右盒：指令听辨反应
+        drawCompareBox(
+          padX + biLeftW + 16, y, biRightW, biBoxH, '#FFFFFF',
+          '高频英文指令听辨', data.cmdDelta, data.cmdBefore, data.cmdAfter
+        );
+        y += biBoxH + 16;
+
+        // 场上高光突破框
+        rRect(ctx, padX, y, innerW, btBoxH, 8);
+        ctx.fillStyle = '#FAF8F5';
+        ctx.fill();
+        ctx.fillStyle = '#B99E7A';
+        ctx.fillRect(padX, y, 3.5, btBoxH);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#967B57';
+        ctx.font = `600 14.5px ${FONT_SANS}`;
+        ctx.fillText('场上高光突破', padX + 18, y + 24);
+
+        ctx.fillStyle = '#1F1F1F';
+        ctx.font = `16.5px ${FONT_SANS}`;
+        btLines.forEach((ln, idx) => {
+          ctx.fillText(ln, padX + 18, y + 51 + idx * 27);
+        });
+        y += btBoxH + 30;
+
+        // --- 03｜下阶段建议 / 案例复盘 ---
+        drawSecHead('03', data.sec3Title, data.sec3Note);
+
+        rRect(ctx, padX, y, innerW, sec3BoxH, 10);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = '#EAE6DF';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#595959';
+        ctx.font = `16.5px ${FONT_SANS}`;
+        sec3Lines.forEach((ln, idx) => {
+          ctx.fillText(ln, padX + 18, y + 32 + idx * 27);
+        });
+        y += sec3BoxH + 24;
+
+        // --- 底部寄语与极简背书 ---
+        ctx.strokeStyle = '#EAE6DF';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(W - padX, y);
+        ctx.stroke();
+        y += 32;
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1F1F1F';
+        ctx.font = `italic 18px ${FONT_SERIF}`;
+        quoteLines.forEach((ln, idx) => {
+          ctx.fillText(ln, W / 2, y + idx * 30);
+        });
+        y += quoteLines.length * 30 + 20;
+
+        ctx.fillStyle = '#1F1F1F';
+        ctx.font = `600 16px ${FONT_SERIF}`;
+        ctx.fillText('Coach Leo   ·   因材施炼 · 用双语看世界', W / 2, y);
+      }
+
+      // 导出高清 PNG
+      document.getElementById('exportPngBtn').addEventListener('click', function () {
+        const data = getFormData();
+        let dataUrl = '';
+        try {
+          drawProgressCanvas(data, true);
+          dataUrl = exportCanvas.toDataURL('image/png');
+        } catch (err) {
+          drawProgressCanvas(data, false);
+          dataUrl = exportCanvas.toDataURL('image/png');
+          showToast('如需带入本地 Logo，请先点击左侧“选择本地 Logo”');
+        }
+        document.getElementById('modalTitle').textContent = data.isCaseMode
+          ? '脱敏真实案例卡已生成'
+          : '家长专属复测报告已生成';
+        document.getElementById('modalTip').textContent = data.isCaseMode
+          ? '隐私已脱敏，长按保存进案例墙相册或直接发给咨询新家长'
+          : '手机端长按下方图片保存发给家长，电脑端直接点击下方下载';
+        exportedPngImg.src = dataUrl;
+        pngModal.classList.add('open');
+      });
+
+      function closePngModal() {
+        pngModal.classList.remove('open');
+      }
+
+      document.getElementById('closeModalBtn').addEventListener('click', closePngModal);
+      document.getElementById('closeModalBtn2').addEventListener('click', closePngModal);
+
+      document.getElementById('downloadPngBtn').addEventListener('click', function () {
+        if (!exportedPngImg.src) return;
+        const d = getFormData();
+        const a = document.createElement('a');
+        a.href = exportedPngImg.src;
+        const safeName = (d.isCaseMode ? d.caseAlias : d.realName).replace(/[\\/:*?"<>|\s·]+/g, '') || d.serial;
+        a.download = d.isCaseMode ? `Leo真实案例卡-${safeName}.png` : `Leo阶段复测报告-${safeName}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('高清长图已开始下载');
+      });
+
+      // 初始化
+      applyLogoSize(logoScaleSlider.value);
+      buildMetricEditors();
+      setFormFromData(SAMPLE_DATA);
+      setMode(false);
+    })();
+  </script>
+</body>
+</html>
