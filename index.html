@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Leo定制双语体能｜课前专属评估建档表</title>
+  <style>
+    /* ==========================================================================
+       1. 设计系统与品牌色板（与真实 Logo 白底 + 香槟沙金 + 炭黑无缝融合）
+       ========================================================================== */
+    :root {
+      --bg-header: #FFFFFF;       /* 纯白头部，与真实 logo.jpg 白底无缝衔接 */
+      --bg-page: #F8F6F2;         /* 温润浅米白底色 */
+      --bg-card: #FFFFFF;         /* 卡片纯白 */
+      --ink-primary: #1A1A1A;     /* 深炭黑主文字 */
+      --ink-secondary: #4A4A4A;   /* 深灰正文 */
+      --ink-muted: #787878;       /* 柔和灰辅助文字 */
+      --gold: #BFA27E;            /* 香槟沙金强调色 */
+      --gold-dark: #A68965;       /* 香槟金深色/激活态 */
+      --gold-soft: #F5EFE6;       /* 极浅香槟金底色 */
+      --border: #EAE5DD;          /* 极细暖灰边框 */
+      --danger: #B85C50;          /* 柔和砖红错误提示 */
+      --radius-card: 16px;
+      --radius-input: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 6px 24px rgba(26, 26, 26, 0.035);
+      --shadow-modal: 0 16px 44px rgba(26, 26, 26, 0.16);
+      --font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-page);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom, 28px);
+    }
+
+    /* ==========================================================================
+       2. 顶部粘性极简进度条
+       ========================================================================== */
+    .progress-bar-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(234, 229, 221, 0.8);
+    }
+
+    .progress-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-brand {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .progress-track-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-pct {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-dark);
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       3. 纯白无缝品牌头部（严格保持真实 Logo 原比例，零变形）
+       ========================================================================== */
+    .brand-header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 20px 24px;
+      text-align: center;
+    }
+
+    .brand-header-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* 严格按原比例缩放，绝不同时设固定宽高 */
+    #brandLogo {
+      width: auto;
+      height: auto;
+      max-width: min(240px, 68vw);
+      max-height: 260px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* 仅当 logo.jpg 缺失时显示的纯文字极简降级区（无任何假图形） */
+    .logo-fallback {
+      display: none;
+      padding: 8px 0 4px;
+    }
+
+    .logo-fallback.visible {
+      display: block;
+    }
+
+    .fallback-cn {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      margin: 0 0 4px;
+    }
+
+    .fallback-en {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--ink-muted);
+      margin: 0 0 10px;
+    }
+
+    .fallback-slogan {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--ink-primary);
+      letter-spacing: 0.12em;
+      margin: 0 0 14px;
+    }
+
+    .logo-upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--gold-dark);
+      background: var(--gold-soft);
+      border: 1px dashed rgba(191, 162, 126, 0.7);
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .logo-upload-btn:active {
+      background: #EDE3D4;
+    }
+
+    #localLogoInput {
+      display: none;
+    }
+
+    .header-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin: 18px auto 14px;
+      opacity: 0.75;
+    }
+
+    .header-subtitle {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    .header-privacy {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       4. 主内容与表单卡片
+       ========================================================================== */
+    .page-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 14px 56px;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 22px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-num {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .section-en {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-left: auto;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+      border-radius: 10px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-group.field-error {
+      animation: shakeGentle 0.35s ease;
+    }
+
+    .field-group.field-error .field-label {
+      color: var(--danger);
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field-label {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .req-star {
+      color: var(--gold-dark);
+      margin-left: 3px;
+      font-weight: 600;
+    }
+
+    .field-counter {
+      font-size: 11.5px;
+      color: var(--gold-dark);
+      background: var(--gold-soft);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 输入框 */
+    .text-input,
+    .date-input,
+    .textarea-input {
+      width: 100%;
+      min-height: 44px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--ink-primary);
+      background: #FCFBF9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .text-input::placeholder,
+    .textarea-input::placeholder {
+      color: #AEAAA3;
+      font-size: 13.5px;
+    }
+
+    .text-input:focus,
+    .date-input:focus,
+    .textarea-input:focus {
+      background: #FFFFFF;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(191, 162, 126, 0.16);
+    }
+
+    .textarea-input {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* 实时年龄提示 */
+    .age-badge {
+      display: none;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--gold-dark);
+      background: var(--gold-soft);
+      padding: 5px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--gold);
+    }
+
+    .age-badge.visible {
+      display: inline-block;
+    }
+
+    /* 并排输入 */
+    .dual-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .unit-box {
+      position: relative;
+    }
+
+    .unit-box .text-input {
+      padding-right: 40px;
+    }
+
+    .unit-tag {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    /* 分段单选（性别） */
+    .segmented-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .seg-option input {
+      display: none;
+    }
+
+    .seg-option span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      background: #FCFBF9;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .seg-option input:checked + span {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    /* 胶囊选项列表 */
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-item {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pill-item input {
+      display: none;
+    }
+
+    .pill-item span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+      background: #FCFBF9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .pill-item input:checked + span {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* 2 列响应式空闲时段网格 */
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 360px) {
+      .time-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .time-chip {
+      cursor: pointer;
+      user-select: none;
+      display: block;
+    }
+
+    .time-chip input {
+      display: none;
+    }
+
+    .time-chip-box {
+      min-height: 54px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FCFBF9;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .time-chip-day {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+
+    .time-chip-hours {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-chip input:checked + .time-chip-box {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      box-shadow: 0 2px 10px rgba(191, 162, 126, 0.18);
+    }
+
+    .time-chip input:checked + .time-chip-box .time-chip-day {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .time-chip input:checked + .time-chip-box .time-chip-hours {
+      color: var(--gold-dark);
+    }
+
+    /* 富文本单选卡片 */
+    .rich-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .rich-card {
+      cursor: pointer;
+      user-select: none;
+      display: block;
+    }
+
+    .rich-card input {
+      display: none;
+    }
+
+    .rich-card-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-height: 48px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #FCFBF9;
+      transition: all 0.2s ease;
+    }
+
+    .rich-radio-dot {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #C9C3BA;
+      margin-top: 2px;
+      position: relative;
+      background: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+
+    .rich-card input:checked + .rich-card-body {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .rich-card input:checked + .rich-card-body .rich-radio-dot {
+      border-color: var(--gold-dark);
+      background: var(--gold-dark);
+    }
+
+    .rich-card input:checked + .rich-card-body .rich-radio-dot::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .rich-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.4;
+    }
+
+    .rich-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    /* 动态条件跳题容器 */
+    .conditional-wrap {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+      transition: max-height 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin-bottom 0.28s ease;
+    }
+
+    .conditional-wrap.open {
+      max-height: 520px;
+      opacity: 1;
+      margin-bottom: 20px;
+    }
+
+    .conditional-inner {
+      background: #FAF7F2;
+      border: 1px dashed rgba(191, 162, 126, 0.65);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .partner-note-wrap {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease, opacity 0.25s ease, margin-top 0.25s ease;
+    }
+
+    .partner-note-wrap.open {
+      max-height: 80px;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       5. 底部提交按钮与品牌背书页脚
+       ========================================================================== */
+    .cta-wrap {
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 15px 24px;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #262628 0%, #1A1A1A 100%);
+      box-shadow: 0 10px 24px rgba(26, 26, 26, 0.18);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+      opacity: 0.94;
+    }
+
+    .cta-sub {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-credentials {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #8E8980;
+      line-height: 1.7;
+      padding: 0 12px;
+    }
+
+    /* ==========================================================================
+       6. 结果弹窗（高清 900px 预约档案卡）
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(26, 26, 26, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 12px 40px;
+    }
+
+    .modal-overlay.open {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--bg-page);
+      border-radius: 20px;
+      padding: 18px 14px 22px;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .modal-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .modal-close {
+      background: #ECE7DF;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wechat-hint {
+      background: var(--gold-soft);
+      border: 1px solid rgba(191, 162, 126, 0.55);
+      color: #6B5535;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .preview-img-wrap {
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(26, 26, 26, 0.08);
+      margin-bottom: 16px;
+    }
+
+    #generatedCardImg {
+      width: 100%;
+      height: auto;
+      display: block;
+      -webkit-touch-callout: default;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-gold {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 13px 20px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+      box-shadow: 0 6px 16px rgba(166, 137, 101, 0.28);
+      cursor: pointer;
+    }
+
+    .btn-outline-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       7. 轻量提示 Toast（绝不使用原生 alert）
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 200;
+      background: rgba(26, 26, 26, 0.92);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 88vw;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #cardCanvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部粘性进度条 -->
+  <header class="progress-bar-header">
+    <div class="progress-inner">
+      <div class="progress-brand">LEO · 课前建档</div>
+      <div class="progress-track-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-pct" id="progressPct">0%</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 轻量提示条 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 纯白无缝头部：直接原比例显示真实 logo.jpg -->
+  <section class="brand-header">
+    <div class="brand-header-inner">
+      <img
+        id="brandLogo"
+        src="logo.jpg"
+        alt="Leo定制双语体能"
+      />
+
+      <!-- 仅当 logo.jpg 未找到时显示的纯文字降级区 + 本地真实 Logo 预览入口 -->
+      <div class="logo-fallback" id="logoFallback">
+        <div class="fallback-cn">Leo 定制双语体能</div>
+        <div class="fallback-en">BESPOKE BILINGUAL FITNESS</div>
+        <div class="fallback-slogan">因材施炼 · 用双语看世界</div>
+        <label class="logo-upload-btn" for="localLogoInput">
+          <span>加载本地真实 Logo 预览</span>
+        </label>
+        <input type="file" id="localLogoInput" accept="image/*" />
+      </div>
+
+      <div class="header-divider"></div>
+      <p class="header-subtitle">课前专属评估建档表 · 约 2 分钟</p>
+      <div class="header-privacy">所有资料仅用于孩子个人体能建档，严格保密</div>
+    </div>
+  </section>
+
+  <!-- 主表单内容 -->
+  <main class="page-shell">
+    <form id="bookingForm" novalidate>
+
+      <!-- ================= 01｜基础档案 ================= -->
+      <section class="section-card">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <h2 class="section-title">基础档案</h2>
+          <span class="section-en">Basic Profile</span>
+        </div>
+
+        <div class="field-group" id="group-name">
+          <div class="field-label-row">
+            <label class="field-label" for="childName">孩子姓名及常用英文名<span class="req-star">*</span></label>
+          </div>
+          <input type="text" id="childName" class="text-input" placeholder="如：小宇 / Ryan（无英文名可仅填中文）" autocomplete="off" />
+        </div>
+
+        <div class="field-group" id="group-dob">
+          <div class="field-label-row">
+            <label class="field-label" for="childDob">出生年月日<span class="req-star">*</span></label>
+          </div>
+          <input type="date" id="childDob" class="date-input" />
+          <div class="age-badge" id="ageDisplay"></div>
+        </div>
+
+        <div class="field-group" id="group-gender">
+          <div class="field-label-row">
+            <span class="field-label">性别<span class="req-star">*</span></span>
+          </div>
+          <div class="segmented-row">
+            <label class="seg-option">
+              <input type="radio" name="gender" value="男" />
+              <span>男孩 · Boy</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="gender" value="女" />
+              <span>女孩 · Girl</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">近期身高与体重（建议填写）</span>
+          </div>
+          <div class="dual-inputs">
+            <div class="unit-box">
+              <input type="number" inputmode="decimal" id="childHeight" class="text-input" placeholder="如 125" />
+              <span class="unit-tag">cm</span>
+            </div>
+            <div class="unit-box">
+              <input type="number" inputmode="decimal" id="childWeight" class="text-input" placeholder="如 24" />
+              <span class="unit-tag">kg</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02｜运动与身体底色 ================= -->
+      <section class="section-card">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <h2 class="section-title">运动与身体底色</h2>
+          <span class="section-en">Physical Baseline</span>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="currentSports">目前在学运动项目及频次</label>
+          </div>
+          <input type="text" id="currentSports" class="text-input" placeholder="如：每周 2 次篮球 / 暂无规律运动" />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">日常体态与动作观察（可多选）</span>
+          </div>
+          <div class="pill-list">
+            <label class="pill-item"><input type="checkbox" name="bodyObs" value="容易含胸驼背、高低肩或走路轻微内/外八" /><span>容易含胸驼背、高低肩或走路轻微内/外八</span></label>
+            <label class="pill-item"><input type="checkbox" name="bodyObs" value="跑跳协调性偏弱、容易绊倒或跳绳吃力" /><span>跑跳协调性偏弱、容易绊倒或跳绳吃力</span></label>
+            <label class="pill-item"><input type="checkbox" name="bodyObs" value="体力较弱、稍微运动就喊累或排斥流汗" /><span>体力较弱、稍微运动就喊累或排斥流汗</span></label>
+            <label class="pill-item"><input type="checkbox" name="bodyObs" value="体重偏轻/偏重，希望更精瘦结实" /><span>体重偏轻/偏重，希望更精瘦结实</span></label>
+            <label class="pill-item"><input type="checkbox" name="bodyObs" value="暂无明显问题，希望打好全面体能底子" /><span>暂无明显问题，希望打好全面体能底子</span></label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="safetyNote">安全确认：骨折 / 扭伤 / 哮喘 / 过敏等特殊情况</label>
+          </div>
+          <input type="text" id="safetyNote" class="text-input" placeholder="无请填“无”或留空" />
+        </div>
+      </section>
+
+      <!-- ================= 03｜性格、社交与双语基础 ================= -->
+      <section class="section-card">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <h2 class="section-title">性格、社交与双语基础</h2>
+          <span class="section-en">Mindset & Bilingual</span>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">性格与社交特点（最多选 3 项）</span>
+            <span class="field-counter" id="traitsCounter">已选 0/3</span>
+          </div>
+          <div class="pill-list">
+            <label class="pill-item"><input type="checkbox" name="traits" value="慢热谨慎，需要教练耐心破冰建立信任" /><span>慢热谨慎，需要教练耐心破冰建立信任</span></label>
+            <label class="pill-item"><input type="checkbox" name="traits" value="精力旺盛、爱玩爱闹，需要规则感与专注力引导" /><span>精力旺盛、爱玩爱闹，需要规则感与专注力引导</span></label>
+            <label class="pill-item"><input type="checkbox" name="traits" value="好胜心强，遇到难点容易急躁" /><span>好胜心强，遇到难点容易急躁</span></label>
+            <label class="pill-item"><input type="checkbox" name="traits" value="有主见、轻微“反骨”，不喜欢生硬命令" /><span>有主见、轻微“反骨”，不喜欢生硬命令</span></label>
+            <label class="pill-item"><input type="checkbox" name="traits" value="喜欢和小伙伴结伴竞技，同伴氛围下状态更好" /><span>喜欢和小伙伴结伴竞技，同伴氛围下状态更好</span></label>
+            <label class="pill-item"><input type="checkbox" name="traits" value="开朗大方，适应能力强" /><span>开朗大方，适应能力强</span></label>
+          </div>
+        </div>
+
+        <div class="field-group" id="group-english">
+          <div class="field-label-row">
+            <span class="field-label">英语接触程度<span class="req-star">*</span></span>
+          </div>
+          <div class="rich-list">
+            <label class="rich-card">
+              <input type="radio" name="englishLevel" value="零基础 / 极少量单词" />
+              <div class="rich-card-body">
+                <div class="rich-radio-dot"></div>
+                <div>
+                  <div class="rich-title">零基础 / 极少量单词</div>
+                  <div class="rich-desc">从高频动作口令 + 正向鼓励温和启蒙</div>
+                </div>
+              </div>
+            </label>
+            <label class="rich-card">
+              <input type="radio" name="englishLevel" value="校内 / 机构启蒙，能听懂简单指令" />
+              <div class="rich-card-body">
+                <div class="rich-radio-dot"></div>
+                <div>
+                  <div class="rich-title">校内 / 机构启蒙，能听懂简单指令</div>
+                  <div class="rich-desc">在运动规则与互动中自然过渡到短句</div>
+                </div>
+              </div>
+            </label>
+            <label class="rich-card">
+              <input type="radio" name="englishLevel" value="双语基础较好，可简单英文互动" />
+              <div class="rich-card-body">
+                <div class="rich-radio-dot"></div>
+                <div>
+                  <div class="rich-title">双语基础较好，可简单英文互动</div>
+                  <div class="rich-desc">高比例沉浸式双语带训与自由交流</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 04｜核心期待与授课模式 ================= -->
+      <section class="section-card">
+        <div class="section-head">
+          <span class="section-num">04</span>
+          <h2 class="section-title">核心期待与授课模式</h2>
+          <span class="section-en">Bespoke Format</span>
+        </div>
+
+        <div class="field-group" id="group-goals">
+          <div class="field-label-row">
+            <span class="field-label">现阶段核心目标（限选 2 项）<span class="req-star">*</span></span>
+            <span class="field-counter" id="goalsCounter">已选 0/2</span>
+          </div>
+          <div class="pill-list">
+            <label class="pill-item"><input type="checkbox" name="goals" value="科学助长与基础体能提升" /><span>科学助长与基础体能提升</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="体态纠偏与核心稳定" /><span>体态纠偏与核心稳定</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="提升专注力、规则意识与抗挫自信" /><span>提升专注力、规则意识与抗挫自信</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="专项运动爆发力与防伤强化" /><span>专项运动爆发力与防伤强化</span></label>
+            <label class="pill-item"><input type="checkbox" name="goals" value="在真实运动场景中自然浸润双语" /><span>在真实运动场景中自然浸润双语</span></label>
+          </div>
+        </div>
+
+        <div class="field-group" id="group-format">
+          <div class="field-label-row">
+            <span class="field-label">倾向授课形式<span class="req-star">*</span></span>
+          </div>
+          <div class="rich-list">
+            <label class="rich-card">
+              <input type="radio" name="classFormat" value="1v1 深度定制私教" />
+              <div class="rich-card-body">
+                <div class="rich-radio-dot"></div>
+                <div>
+                  <div class="rich-title">1v1 深度定制私教</div>
+                  <div class="rich-desc">节奏完全围绕单个孩子，针对性最强</div>
+                </div>
+              </div>
+            </label>
+            <label class="rich-card">
+              <input type="radio" name="classFormat" value="精品定制小团（2–4人）" />
+              <div class="rich-card-body">
+                <div class="rich-radio-dot"></div>
+                <div>
+                  <div class="rich-title">精品定制小团（2–4人）</div>
+                  <div class="rich-desc">小班建制、私教标准，兼顾个性化与同伴竞技</div>
+                </div>
+              </div>
+            </label>
+            <label class="rich-card">
+              <input type="radio" name="classFormat" value="先做单次评估，由 Leo 教练根据状态建议" />
+              <div class="rich-card-body">
+                <div class="rich-radio-dot"></div>
+                <div>
+                  <div class="rich-title">先做单次评估，由 Leo 教练根据状态建议</div>
+                  <div class="rich-desc">实测后再确定最适合孩子的班型</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 动态跳题：仅选精品小团时平滑展开 -->
+        <div class="conditional-wrap" id="groupModeWrap">
+          <div class="conditional-inner">
+            <div class="field-label-row" style="margin-bottom: 10px;">
+              <span class="field-label">精品定制小团 · 成团方式偏好</span>
+            </div>
+            <div class="rich-list">
+              <label class="rich-card">
+                <input type="radio" name="groupMode" value="自带伙伴自组团（同学/邻居/闺蜜 2–4 人）" />
+                <div class="rich-card-body" style="background: #FFFFFF;">
+                  <div class="rich-radio-dot"></div>
+                  <div>
+                    <div class="rich-title">自带伙伴自组团（同学/邻居/闺蜜 2–4 人）</div>
+                    <div class="rich-desc">时间地点更灵活，熟人结伴上手快</div>
+                  </div>
+                </div>
+              </label>
+              <label class="rich-card">
+                <input type="radio" name="groupMode" value="教练同频匹配（按年龄与基础匹配合拍伙伴）" />
+                <div class="rich-card-body" style="background: #FFFFFF;">
+                  <div class="rich-radio-dot"></div>
+                  <div>
+                    <div class="rich-title">教练同频匹配（按年龄与基础匹配合拍伙伴）</div>
+                    <div class="rich-desc">确保同龄同水平，激发良性竞争</div>
+                  </div>
+                </div>
+              </label>
+            </div>
+            <div class="partner-note-wrap" id="partnerNoteWrap">
+              <input type="text" id="partnerNote" class="text-input" placeholder="伙伴姓名或人数备注（选填，如：和朵朵一起共2人）" style="background:#FFFFFF;" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">场地与气候偏好</span>
+          </div>
+          <div class="pill-list">
+            <label class="pill-item"><input type="radio" name="venuePref" value="优先户外开阔场地，遇恶劣天气弹性切换遮雨/室内" /><span>优先户外开阔场地，遇恶劣天气弹性切换遮雨/室内</span></label>
+            <label class="pill-item"><input type="radio" name="venuePref" value="优先室内场地" /><span>优先室内场地</span></label>
+            <label class="pill-item"><input type="radio" name="venuePref" value="听从教练按课程安排" /><span>听从教练按课程安排</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 05｜可训练时间与补充 ================= -->
+      <section class="section-card">
+        <div class="section-head">
+          <span class="section-num">05</span>
+          <h2 class="section-title">可训练时间与补充</h2>
+          <span class="section-en">Schedule & Notes</span>
+        </div>
+
+        <!-- 期望训练频次（必填单选） -->
+        <div class="field-group" id="group-frequency">
+          <div class="field-label-row">
+            <span class="field-label">期望训练频次<span class="req-star">*</span></span>
+          </div>
+          <div class="pill-list">
+            <label class="pill-item"><input type="radio" name="frequency" value="每周 1 次（固定夯实基础）" /><span>每周 1 次（固定夯实基础）</span></label>
+            <label class="pill-item"><input type="radio" name="frequency" value="每周 2 次（黄金提升节奏 · 推荐）" /><span>每周 2 次（黄金提升节奏 · 推荐）</span></label>
+            <label class="pill-item"><input type="radio" name="frequency" value="每周 3 次及以上（专项强化）" /><span>每周 3 次及以上（专项强化）</span></label>
+            <label class="pill-item"><input type="radio" name="frequency" value="先约 1 次评估体验，后续再定" /><span>先约 1 次评估体验，后续再定</span></label>
+          </div>
+        </div>
+
+        <!-- 可训练空闲时段（必填多选，2列网格） -->
+        <div class="field-group" id="group-timeSlots">
+          <div class="field-label-row">
+            <span class="field-label">孩子可训练的空闲时段（可多选）<span class="req-star">*</span></span>
+            <span class="field-counter" id="slotsCounter">已选 0 项</span>
+          </div>
+          <div class="time-grid">
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="工作日放学后 (16:30–18:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">工作日放学后</span>
+                <span class="time-chip-hours">16:30–18:30</span>
+              </div>
+            </label>
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="工作日晚上 (18:30–20:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">工作日晚上</span>
+                <span class="time-chip-hours">18:30–20:30</span>
+              </div>
+            </label>
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="周六上午 (08:30–11:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">周六上午</span>
+                <span class="time-chip-hours">08:30–11:30</span>
+              </div>
+            </label>
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="周六下午 (14:00–17:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">周六下午</span>
+                <span class="time-chip-hours">14:00–17:30</span>
+              </div>
+            </label>
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="周六晚上 (18:30–20:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">周六晚上</span>
+                <span class="time-chip-hours">18:30–20:30</span>
+              </div>
+            </label>
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="周日上午 (08:30–11:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">周日上午</span>
+                <span class="time-chip-hours">08:30–11:30</span>
+              </div>
+            </label>
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="周日下午 (14:00–17:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">周日下午</span>
+                <span class="time-chip-hours">14:00–17:30</span>
+              </div>
+            </label>
+            <label class="time-chip">
+              <input type="checkbox" name="timeSlots" value="周日晚上 (18:30–20:30)" />
+              <div class="time-chip-box">
+                <span class="time-chip-day">周日晚上</span>
+                <span class="time-chip-hours">18:30–20:30</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 具体空闲说明 / 需避开时段 -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="scheduleNote">具体空闲说明 / 需避开时段（选填）</label>
+          </div>
+          <textarea id="scheduleNote" class="textarea-input" placeholder="例如：周六上午有钢琴课，周日下午 2 点后基本空闲 / 希望优先约本周日"></textarea>
+        </div>
+
+        <!-- 其他想告诉教练的细节 -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="extraNotes">还有什么想提前告诉 Leo 教练的细节（选填）</label>
+          </div>
+          <textarea id="extraNotes" class="textarea-input" placeholder="如：孩子喜欢的球星/卡通、沟通偏好或特别忌讳的方式等"></textarea>
+        </div>
+      </section>
+
+      <!-- 提交按钮 -->
+      <div class="cta-wrap">
+        <button type="submit" class="btn-primary">生成专属评估预约档案</button>
+        <div class="cta-sub">本地生成 900px 高清档案长图与微信文本 · 零网络等待</div>
+      </div>
+    </form>
+
+    <footer class="footer-credentials">
+      体育人文社会学硕士 · 涉外双语背景 · 1v1 与 2–4 人精品小团深度定制
+    </footer>
+  </main>
+
+  <!-- 结果预览弹窗 -->
+  <div class="modal-overlay" id="resultModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-top-bar">
+        <div class="modal-title">专属评估预约档案已生成</div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="关闭">&times;</button>
+      </div>
+
+      <div class="wechat-hint">
+        请长按下方预约档案图保存，直接发送给 Leo 教练确认评估时间
+      </div>
+
+      <div class="preview-img-wrap">
+        <img id="generatedCardImg" alt="Leo定制双语体能专属评估预约档案" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-gold" id="copyTextBtn">一键复制档案文字发微信</button>
+        <div class="btn-outline-row">
+          <button type="button" class="btn-outline" id="downloadCardBtn">保存预约档案图</button>
+          <button type="button" class="btn-outline" id="backEditBtn">返回修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏高清绘制画布 -->
+  <canvas id="cardCanvas"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 元素引用与状态
+      // =========================================================================
+      const form = document.getElementById('bookingForm');
+      const brandLogo = document.getElementById('brandLogo');
+      const logoFallback = document.getElementById('logoFallback');
+      const localLogoInput = document.getElementById('localLogoInput');
+
+      const progressFill = document.getElementById('progressFill');
+      const progressPct = document.getElementById('progressPct');
+      const toastEl = document.getElementById('toast');
+
+      const dobInput = document.getElementById('childDob');
+      const ageDisplay = document.getElementById('ageDisplay');
+
+      const traitsInputs = document.querySelectorAll('input[name="traits"]');
+      const traitsCounter = document.getElementById('traitsCounter');
+
+      const goalsInputs = document.querySelectorAll('input[name="goals"]');
+      const goalsCounter = document.getElementById('goalsCounter');
+
+      const formatInputs = document.querySelectorAll('input[name="classFormat"]');
+      const groupModeWrap = document.getElementById('groupModeWrap');
+      const groupModeInputs = document.querySelectorAll('input[name="groupMode"]');
+      const partnerNoteWrap = document.getElementById('partnerNoteWrap');
+
+      const slotInputs = document.querySelectorAll('input[name="timeSlots"]');
+      const slotsCounter = document.getElementById('slotsCounter');
+
+      const resultModal = document.getElementById('resultModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const backEditBtn = document.getElementById('backEditBtn');
+      const copyTextBtn = document.getElementById('copyTextBtn');
+      const downloadCardBtn = document.getElementById('downloadCardBtn');
+      const generatedCardImg = document.getElementById('generatedCardImg');
+      const cardCanvas = document.getElementById('cardCanvas');
+
+      let toastTimer = null;
+      let latestSummaryText = '';
+      let latestSerialNo = '';
+      let isRealLogoReady = false;
+
+      // =========================================================================
+      // 2. 真实 Logo 加载状态与本地无损预览（绝不绘制假 SVG）
+      // =========================================================================
+      function onLogoLoaded() {
+        if (brandLogo.naturalWidth > 0) {
+          isRealLogoReady = true;
+          brandLogo.style.display = 'block';
+          logoFallback.classList.remove('visible');
+        }
+      }
+
+      function onLogoError() {
+        isRealLogoReady = false;
+        brandLogo.style.display = 'none';
+        logoFallback.classList.add('visible');
+      }
+
+      brandLogo.addEventListener('load', onLogoLoaded);
+      brandLogo.addEventListener('error', onLogoError);
+
+      // 处理缓存已加载或已失败的情况
+      if (brandLogo.complete) {
+        if (brandLogo.naturalWidth > 0) onLogoLoaded();
+        else onLogoError();
+      }
+
+      // 允许在预览环境选择本地真实 Logo 图片即时无损展示并写入 PNG
+      localLogoInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          brandLogo.src = evt.target.result;
+          showToast('已加载真实 Logo 原图');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // =========================================================================
+      // 3. 轻量 Toast 提示
+      // =========================================================================
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // =========================================================================
+      // 4. 自动计算年龄（X岁X个月）
+      // =========================================================================
+      function computeAge(dobStr) {
+        if (!dobStr) return '';
+        const parts = dobStr.split('-');
+        if (parts.length !== 3) return '';
+        const birth = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const now = new Date();
+        if (isNaN(birth.getTime()) || birth > now) return '';
+
+        let years = now.getFullYear() - birth.getFullYear();
+        let months = now.getMonth() - birth.getMonth();
+        if (now.getDate() < birth.getDate()) months -= 1;
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+        if (years < 0) return '';
+        return `${years}岁${months}个月`;
+      }
+
+      dobInput.addEventListener('change', function () {
+        const age = computeAge(this.value);
+        if (age) {
+          ageDisplay.textContent = `当前年龄：${age}`;
+          ageDisplay.classList.add('visible');
+        } else {
+          ageDisplay.textContent = '';
+          ageDisplay.classList.remove('visible');
+        }
+        updateProgress();
+      });
+
+      // =========================================================================
+      // 5. 多选上限控制与计数
+      // =========================================================================
+      function bindLimitCheckboxes(nodeList, maxCount, counterEl, labelName) {
+        nodeList.forEach((cb) => {
+          cb.addEventListener('change', function () {
+            const checked = Array.from(nodeList).filter((el) => el.checked);
+            if (checked.length > maxCount) {
+              this.checked = false;
+              showToast(`${labelName}最多选择 ${maxCount} 项`);
+              return;
+            }
+            counterEl.textContent = `已选 ${checked.length}/${maxCount}`;
+            updateProgress();
+          });
+        });
+      }
+
+      bindLimitCheckboxes(traitsInputs, 3, traitsCounter, '性格与社交特点');
+      bindLimitCheckboxes(goalsInputs, 2, goalsCounter, '核心目标');
+
+      slotInputs.forEach((cb) => {
+        cb.addEventListener('change', function () {
+          const count = Array.from(slotInputs).filter((el) => el.checked).length;
+          slotsCounter.textContent = `已选 ${count} 项`;
+          updateProgress();
+        });
+      });
+
+      // =========================================================================
+      // 6. 动态条件跳题（精品定制小团 -> 成团方式 -> 伙伴备注）
+      // =========================================================================
+      formatInputs.forEach((radio) => {
+        radio.addEventListener('change', function () {
+          if (this.value === '精品定制小团（2–4人）') {
+            groupModeWrap.classList.add('open');
+          } else {
+            groupModeWrap.classList.remove('open');
+            groupModeInputs.forEach((r) => (r.checked = false));
+            partnerNoteWrap.classList.remove('open');
+            document.getElementById('partnerNote').value = '';
+          }
+          updateProgress();
+        });
+      });
+
+      groupModeInputs.forEach((radio) => {
+        radio.addEventListener('change', function () {
+          if (this.value.indexOf('自带伙伴自组团') !== -1) {
+            partnerNoteWrap.classList.add('open');
+          } else {
+            partnerNoteWrap.classList.remove('open');
+            document.getElementById('partnerNote').value = '';
+          }
+          updateProgress();
+        });
+      });
+
+      // =========================================================================
+      // 7. 顶部完成度进度条
+      // =========================================================================
+      function getCheckedValues(name) {
+        return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
+      }
+
+      function getRadioValue(name) {
+        const el = document.querySelector(`input[name="${name}"]:checked`);
+        return el ? el.value : '';
+      }
+
+      function updateProgress() {
+        let filled = 0;
+        const total = 10;
+
+        if (document.getElementById('childName').value.trim()) filled++;
+        if (dobInput.value) filled++;
+        if (getRadioValue('gender')) filled++;
+        if (document.getElementById('childHeight').value || document.getElementById('childWeight').value) filled++;
+        if (getCheckedValues('bodyObs').length > 0 || document.getElementById('currentSports').value.trim()) filled++;
+        if (getRadioValue('englishLevel')) filled++;
+        if (getCheckedValues('goals').length > 0) filled++;
+        if (getRadioValue('classFormat')) filled++;
+        if (getRadioValue('frequency')) filled++;
+        if (getCheckedValues('timeSlots').length > 0) filled++;
+
+        const pct = Math.min(100, Math.round((filled / total) * 100));
+        progressFill.style.width = `${pct}%`;
+        progressPct.textContent = `${pct}%`;
+      }
+
+      form.addEventListener('input', updateProgress);
+      form.addEventListener('change', updateProgress);
+
+      // =========================================================================
+      // 8. 必填校验与数据采集
+      // =========================================================================
+      function validateForm() {
+        document.querySelectorAll('.field-error').forEach((el) => el.classList.remove('field-error'));
+
+        const rules = [
+          { ok: !!document.getElementById('childName').value.trim(), id: 'group-name', msg: '请填写孩子姓名及常用英文名' },
+          { ok: !!dobInput.value, id: 'group-dob', msg: '请选择孩子出生年月日' },
+          { ok: !!getRadioValue('gender'), id: 'group-gender', msg: '请选择孩子性别' },
+          { ok: !!getRadioValue('englishLevel'), id: 'group-english', msg: '请选择孩子的英语接触程度' },
+          { ok: getCheckedValues('goals').length > 0, id: 'group-goals', msg: '请至少选择 1 项现阶段核心目标' },
+          { ok: !!getRadioValue('classFormat'), id: 'group-format', msg: '请选择您倾向的授课形式' },
+          { ok: !!getRadioValue('frequency'), id: 'group-frequency', msg: '请选择期望训练频次' },
+          { ok: getCheckedValues('timeSlots').length > 0, id: 'group-timeSlots', msg: '请至少选择 1 个孩子可训练的空闲时段' }
+        ];
+
+        for (const r of rules) {
+          if (!r.ok) {
+            const el = document.getElementById(r.id);
+            el.classList.add('field-error');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast(r.msg);
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function collectFormData() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        latestSerialNo = `LEO-${y}${m}${d}-${rand}`;
+
+        const h = document.getElementById('childHeight').value.trim();
+        const w = document.getElementById('childWeight').value.trim();
+        let hw = '未填写';
+        if (h && w) hw = `${h} cm / ${w} kg`;
+        else if (h) hw = `${h} cm`;
+        else if (w) hw = `${w} kg`;
+
+        const format = getRadioValue('classFormat');
+        let groupDetail = '';
+        if (format === '精品定制小团（2–4人）') {
+          const mode = getRadioValue('groupMode') || '待沟通';
+          const pNote = document.getElementById('partnerNote').value.trim();
+          groupDetail = pNote ? `${mode}｜伙伴备注：${pNote}` : mode;
+        }
+
+        const dob = dobInput.value;
+        const age = computeAge(dob);
+
+        return {
+          serial: latestSerialNo,
+          dateStr: `${y}.${m}.${d}`,
+          name: document.getElementById('childName').value.trim(),
+          dob: age ? `${dob}（${age}）` : dob,
+          gender: getRadioValue('gender'),
+          hw: hw,
+          sports: document.getElementById('currentSports').value.trim() || '暂无规律运动 / 未填写',
+          bodyObs: getCheckedValues('bodyObs').join('；') || '未勾选特定情况',
+          safety: document.getElementById('safetyNote').value.trim() || '无',
+          traits: getCheckedValues('traits').join('；') || '未勾选',
+          english: getRadioValue('englishLevel'),
+          goals: getCheckedValues('goals').join('；'),
+          format: format,
+          groupDetail: groupDetail,
+          venue: getRadioValue('venuePref') || '听从教练按课程安排',
+          frequency: getRadioValue('frequency'),
+          timeSlots: getCheckedValues('timeSlots').join('、'),
+          scheduleNote: document.getElementById('scheduleNote').value.trim() || '无特殊避开时段',
+          extraNotes: document.getElementById('extraNotes').value.trim() || '无'
+        };
+      }
+
+      // =========================================================================
+      // 9. 生成一键复制的结构化微信文本
+      // =========================================================================
+      function buildWeChatText(data) {
+        const lines = [
+          `📋【Leo定制双语体能 · 课前专属评估档案】`,
+          `档案编号：${data.serial}`,
+          `————————————`,
+          `01｜基础档案`,
+          `• 姓名：${data.name}（${data.gender}）`,
+          `• 出生日期：${data.dob}`,
+          `• 身高体重：${data.hw}`,
+          ``,
+          `02｜运动与身体底色`,
+          `• 在学运动：${data.sports}`,
+          `• 体态观察：${data.bodyObs}`,
+          `• 安全确认：${data.safety}`,
+          ``,
+          `03｜性格、社交与双语`,
+          `• 性格特点：${data.traits}`,
+          `• 英语程度：${data.english}`,
+          ``,
+          `04｜核心期待与授课模式`,
+          `• 核心目标：${data.goals}`,
+          `• 授课形式：${data.format}`
+        ];
+        if (data.groupDetail) {
+          lines.push(`• 成团方式：${data.groupDetail}`);
+        }
+        lines.push(
+          `• 场地偏好：${data.venue}`,
+          ``,
+          `05｜可训练时间与补充`,
+          `• 期望频次：${data.frequency}`,
+          `• 空闲时段：${data.timeSlots}`,
+          `• 时间备注：${data.scheduleNote}`,
+          `• 其他细节：${data.extraNotes}`,
+          `————————————`,
+          `因材施炼 · 用双语看世界`
+        );
+        return lines.join('\n');
+      }
+
+      // =========================================================================
+      // 10. 原生 HTML5 Canvas 绘制 900px 高清预约档案图（Logo 严格等比缩放）
+      // =========================================================================
+      function wrapText(ctx, text, maxWidth) {
+        const chars = String(text || '').split('');
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch === '\n') {
+            lines.push(cur);
+            cur = '';
+            continue;
+          }
+          const test = cur + ch;
+          if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : ['—'];
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawCardToCanvas(data, includeLogoImage) {
+        const W = 900;
+        const cardX = 36;
+        const cardW = W - cardX * 2;
+        const innerPad = 38;
+        const contentW = cardW - innerPad * 2;
+        const labelW = 154;
+        const valueW = contentW - labelW - 16;
+
+        const sections = [
+          {
+            num: '01',
+            title: '基础档案 · BASIC PROFILE',
+            rows: [
+              ['孩子姓名', `${data.name}（${data.gender}）`],
+              ['出生日期', data.dob],
+              ['身高体重', data.hw]
+            ]
+          },
+          {
+            num: '02',
+            title: '运动与身体底色 · PHYSICAL BASELINE',
+            rows: [
+              ['在学运动', data.sports],
+              ['体态观察', data.bodyObs],
+              ['安全确认', data.safety]
+            ]
+          },
+          {
+            num: '03',
+            title: '性格、社交与双语 · MINDSET & BILINGUAL',
+            rows: [
+              ['性格特点', data.traits],
+              ['英语程度', data.english]
+            ]
+          },
+          {
+            num: '04',
+            title: '核心期待与模式 · BESPOKE FORMAT',
+            rows: [
+              ['核心目标', data.goals],
+              ['授课形式', data.format],
+              ...(data.groupDetail ? [['成团方式', data.groupDetail]] : []),
+              ['场地偏好', data.venue]
+            ]
+          },
+          {
+            num: '05',
+            title: '可训练时间与补充 · SCHEDULE & NOTES',
+            rows: [
+              ['期望频次', data.frequency],
+              ['空闲时段', data.timeSlots],
+              ['时间备注', data.scheduleNote],
+              ['其他细节', data.extraNotes]
+            ]
+          }
+        ];
+
+        const ctx = cardCanvas.getContext('2d');
+        ctx.font = '23px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+
+        // 严格等比计算真实 Logo 尺寸
+        let logoDrawW = 0;
+        let logoDrawH = 0;
+        const canDrawLogo = includeLogoImage && isRealLogoReady && brandLogo.naturalWidth > 0;
+        if (canDrawLogo) {
+          const maxW = 320;
+          const maxH = 220;
+          const scale = Math.min(maxW / brandLogo.naturalWidth, maxH / brandLogo.naturalHeight);
+          logoDrawW = brandLogo.naturalWidth * scale;
+          logoDrawH = brandLogo.naturalHeight * scale;
+        }
+
+        const headerH = canDrawLogo ? (logoDrawH + 170) : 268;
+        let bodyH = 20;
+
+        sections.forEach((sec) => {
+          bodyH += 56;
+          sec.rows.forEach((row) => {
+            const wrapped = wrapText(ctx, row[1], valueW);
+            row._lines = wrapped;
+            bodyH += Math.max(1, wrapped.length) * 34 + 20;
+          });
+          bodyH += 22;
+        });
+
+        const footerH = 152;
+        const totalH = headerH + bodyH + footerH + 72;
+
+        cardCanvas.width = W;
+        cardCanvas.height = totalH;
+
+        // 1. 浅米白背景
+        ctx.fillStyle = '#F8F6F2';
+        ctx.fillRect(0, 0, W, totalH);
+
+        // 2. 纯白主卡片
+        ctx.save();
+        ctx.shadowColor = 'rgba(26, 26, 26, 0.06)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        drawRoundedRect(ctx, cardX, 36, cardW, totalH - 72, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.restore();
+
+        drawRoundedRect(ctx, cardX, 36, cardW, totalH - 72, 24);
+        ctx.strokeStyle = '#EAE5DD';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 顶部香槟金细条
+        drawRoundedRect(ctx, cardX + 1, 37, cardW - 2, 8, 4);
+        ctx.fillStyle = '#BFA27E';
+        ctx.fill();
+
+        // 3. 头部区域（纯白底无缝融合真实 Logo）
+        let cursorY = 76;
+        if (canDrawLogo) {
+          ctx.drawImage(brandLogo, (W - logoDrawW) / 2, cursorY, logoDrawW, logoDrawH);
+          cursorY += logoDrawH + 24;
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#BFA27E';
+          ctx.font = '600 36px "Songti SC", "STSong", Georgia, serif';
+          ctx.fillText('Leo 定制双语体能', W / 2, cursorY + 34);
+
+          ctx.fillStyle = '#787878';
+          ctx.font = '15px -apple-system, Arial, sans-serif';
+          ctx.fillText('B E S P O K E   B I L I N G U A L   F I T N E S S', W / 2, cursorY + 64);
+
+          ctx.fillStyle = '#1A1A1A';
+          ctx.font = '500 20px "Songti SC", "STSong", serif';
+          ctx.fillText('因材施炼 · 用双语看世界', W / 2, cursorY + 100);
+          cursorY += 126;
+        }
+
+        // 档案主标题与编号胶囊
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '600 25px "Songti SC", "STSong", Georgia, serif';
+        ctx.fillText('课前专属评估预约档案', W / 2, cursorY + 10);
+
+        cursorY += 28;
+        const badge = `档案编号：${data.serial}  ·  ${data.dateStr}`;
+        ctx.font = '18px -apple-system, "PingFang SC", sans-serif';
+        const badgeW = ctx.measureText(badge).width + 44;
+        drawRoundedRect(ctx, (W - badgeW) / 2, cursorY, badgeW, 36, 18);
+        ctx.fillStyle = '#F5EFE6';
+        ctx.fill();
+        ctx.fillStyle = '#A68965';
+        ctx.fillText(badge, W / 2, cursorY + 24);
+
+        cursorY += 62;
+
+        // 头部底部分割线
+        ctx.strokeStyle = '#EAE5DD';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cardX + innerPad, cursorY);
+        ctx.lineTo(cardX + cardW - innerPad, cursorY);
+        ctx.stroke();
+
+        cursorY += 36;
+
+        // 4. 逐区绘制 01–05
+        ctx.textAlign = 'left';
+        sections.forEach((sec) => {
+          ctx.fillStyle = '#BFA27E';
+          ctx.font = '700 23px "Songti SC", Georgia, serif';
+          ctx.fillText(sec.num, cardX + innerPad, cursorY);
+
+          ctx.fillStyle = '#1A1A1A';
+          ctx.font = '600 22px "Songti SC", "STSong", "PingFang SC", sans-serif';
+          ctx.fillText(sec.title, cardX + innerPad + 38, cursorY);
+
+          cursorY += 15;
+          ctx.strokeStyle = '#F0ECE5';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cardX + innerPad, cursorY);
+          ctx.lineTo(cardX + cardW - innerPad, cursorY);
+          ctx.stroke();
+
+          cursorY += 34;
+
+          sec.rows.forEach((row) => {
+            ctx.fillStyle = '#787878';
+            ctx.font = '21px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+            ctx.fillText(row[0], cardX + innerPad, cursorY);
+
+            ctx.fillStyle = '#1A1A1A';
+            ctx.font = '23px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+            row._lines.forEach((line, idx) => {
+              ctx.fillText(line, cardX + innerPad + labelW + 16, cursorY + idx * 34);
+            });
+
+            cursorY += Math.max(1, row._lines.length) * 34 + 20;
+          });
+
+          cursorY += 18;
+        });
+
+        // 5. 底部提示与背书区
+        const footTop = totalH - 36 - footerH;
+        drawRoundedRect(ctx, cardX + innerPad, footTop + 6, cardW - innerPad * 2, footerH - 30, 14);
+        ctx.fillStyle = '#FAF8F4';
+        ctx.fill();
+        ctx.strokeStyle = '#EAE5DD';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#A68965';
+        ctx.font = '600 20px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText('请长按保存图片，直接发送给 Leo 教练', W / 2, footTop + 46);
+
+        ctx.fillStyle = '#4A4A4A';
+        ctx.font = '17px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText('体育人文社会学硕士 · 涉外双语背景 · 1v1 与 2–4 人精品小团深度定制', W / 2, footTop + 80);
+
+        ctx.fillStyle = '#8C8880';
+        ctx.font = '15px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText('本档案仅用于个人体能评估建档，严格保密', W / 2, footTop + 110);
+      }
+
+      function renderHighResCard(data) {
+        try {
+          drawCardToCanvas(data, true);
+          return cardCanvas.toDataURL('image/png');
+        } catch (err) {
+          // 若本地 file:// 协议触发跨域画布污染，自动降级为纯文字高清版确保正常导出
+          drawCardToCanvas(data, false);
+          return cardCanvas.toDataURL('image/png');
+        }
+      }
+
+      // =========================================================================
+      // 11. 提交表单与弹窗交互
+      // =========================================================================
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!validateForm()) return;
+
+        try {
+          const data = collectFormData();
+          latestSummaryText = buildWeChatText(data);
+          generatedCardImg.src = renderHighResCard(data);
+          resultModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        } catch (err) {
+          showToast('生成档案时出现异常，请重试');
+        }
+      });
+
+      function closeModal() {
+        resultModal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      closeModalBtn.addEventListener('click', closeModal);
+      backEditBtn.addEventListener('click', closeModal);
+
+      // 一键复制文字（兼容微信 WebView）
+      copyTextBtn.addEventListener('click', function () {
+        if (!latestSummaryText) return;
+
+        const fallbackCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = latestSummaryText;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          if (ok) showToast('已复制档案文字，可直接粘贴发给 Leo 教练');
+          else showToast('请直接长按上方图片保存发给 Leo 教练');
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(latestSummaryText).then(
+            () => showToast('已复制档案文字，可直接粘贴发给 Leo 教练'),
+            () => fallbackCopy()
+          );
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      // 下载高清 PNG 预约卡
+      downloadCardBtn.addEventListener('click', function () {
+        if (!generatedCardImg.src) return;
+        const link = document.createElement('a');
+        link.href = generatedCardImg.src;
+        link.download = `${latestSerialNo || 'Leo-Assessment'}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('已开始保存，微信内也可长按图片直接保存');
+      });
+
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
