@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Leo定制双语体能｜专属成长蓝图生成器</title>
+  <title>Leo定制双语体能｜一页纸成长蓝图生成器</title>
   <style>
     /* ==========================================================================
-       1. 极简品牌设计系统（纯白 + 炭黑 + 单一暖香槟金）
+       1. 品牌设计系统（纯白 + 炭黑 + 单一暖香槟金 · A4 单页比例）
        ========================================================================== */
     :root {
       --bg-app: #F3F0EB;
       --bg-panel: #FFFFFF;
       --bg-paper: #FFFFFF;
       --ink-main: #1A1A1A;
-      --ink-body: #3E3E3E;
-      --ink-muted: #7C7872;
+      --ink-body: #3A3A3A;
+      --ink-muted: #7A756E;
       --gold: #BFA27E;
-      --gold-text: #9E805C;
+      --gold-text: #9C7E59;
       --gold-tint: #F8F4EE;
-      --divider: #EBE6DE;
-      --font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      --divider: #EAE4DC;
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
     }
 
     * {
@@ -58,6 +58,7 @@
     .topbar-left {
       display: flex;
       align-items: baseline;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
@@ -70,7 +71,10 @@
 
     .topbar-sub {
       font-size: 12px;
-      color: var(--ink-muted);
+      color: var(--gold-text);
+      background: var(--gold-tint);
+      padding: 2px 10px;
+      border-radius: 999px;
     }
 
     .topbar-actions {
@@ -134,7 +138,7 @@
       margin: 0 auto;
       padding: 20px;
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: 410px 1fr;
       gap: 24px;
       align-items: start;
     }
@@ -156,8 +160,8 @@
     }
 
     .ctrl-block {
-      padding-bottom: 16px;
-      margin-bottom: 16px;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
       border-bottom: 1px solid #F3EFE9;
     }
 
@@ -172,13 +176,14 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
+      gap: 8px;
     }
 
     .ctrl-title {
       font-size: 13px;
       font-weight: 600;
       color: var(--ink-main);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
 
     .ctrl-hint {
@@ -186,11 +191,21 @@
       color: var(--ink-muted);
     }
 
+    .logo-status {
+      font-size: 11.5px;
+      color: var(--gold-text);
+      background: var(--gold-tint);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
     .logo-size-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .logo-size-label {
@@ -230,6 +245,22 @@
       border-color: var(--gold);
     }
 
+    .crop-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-body);
+    }
+
+    .crop-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
     .form-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -237,7 +268,7 @@
     }
 
     .field {
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .field:last-child {
@@ -273,7 +304,7 @@
     }
 
     .textarea {
-      min-height: 64px;
+      min-height: 58px;
       resize: vertical;
       line-height: 1.5;
     }
@@ -282,7 +313,7 @@
     .metric-editor {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .metric-row {
@@ -290,7 +321,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       background: #FCFBF9;
       border: 1px solid var(--divider);
       border-radius: 9px;
@@ -325,11 +356,22 @@
     }
 
     /* ==========================================================================
-       4. 右侧杂志级《1 页纸成长蓝图》实时预览
+       4. 右侧 A4 一页纸实时预览（所见即所得，严格单页比例）
        ========================================================================== */
     .preview-col {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-fit-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--divider);
+      padding: 5px 14px;
+      border-radius: 999px;
     }
 
     .bp-sheet {
@@ -337,7 +379,7 @@
       max-width: 720px;
       background: var(--bg-paper);
       border: 1px solid var(--divider);
-      border-radius: 18px;
+      border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 12px 36px rgba(26, 26, 26, 0.06);
     }
@@ -348,27 +390,27 @@
     }
 
     .bp-body {
-      padding: 20px 38px 34px;
+      padding: 18px 34px 24px;
     }
 
     @media (max-width: 600px) {
       .bp-body {
-        padding: 18px 20px 26px;
+        padding: 14px 16px 20px;
       }
     }
 
-    /* 顶部 Logo 与标题 */
+    /* 顶部 Logo 与标题（紧凑大方） */
     .bp-header {
       text-align: center;
-      padding-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--divider);
     }
 
     #bpLogoImg {
       width: auto;
       height: auto;
-      max-height: 185px;
-      max-width: 388px;
+      max-height: 115px;
+      max-width: 320px;
       object-fit: contain;
       display: block;
       margin: 0 auto 6px;
@@ -376,7 +418,7 @@
 
     .bp-logo-fallback {
       display: none;
-      padding: 8px 0;
+      padding: 4px 0 6px;
     }
 
     .bp-logo-fallback.show {
@@ -385,90 +427,113 @@
 
     .bp-fallback-title {
       font-family: var(--font-serif);
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 600;
       letter-spacing: 0.14em;
       color: var(--gold-text);
     }
 
     .bp-doc-title {
-      margin: 6px 0 2px;
+      margin: 2px 0 2px;
       font-family: var(--font-serif);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 600;
       letter-spacing: 0.14em;
       color: var(--ink-main);
     }
 
     .bp-doc-sub {
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.16em;
       color: var(--ink-muted);
       text-transform: uppercase;
     }
 
-    /* 紧凑基础档案条（低调小巧，不抢视觉） */
-    .bp-info-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px 18px;
-      padding: 11px 14px;
-      margin: 14px 0 20px;
+    /* 紧凑结构化基础档案卡（4 列 + 底部节奏行，绝不乱折行） */
+    .bp-info-card {
+      margin: 12px 0 16px;
+      padding: 10px 14px;
       background: #FAF8F4;
       border: 1px solid #EFEAE2;
       border-radius: 10px;
-      font-size: 12px;
-      color: var(--ink-body);
     }
 
-    .info-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .bp-info-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #E5DFD6;
     }
 
-    .info-chip b {
+    @media (max-width: 540px) {
+      .bp-info-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .info-cell {
+      text-align: center;
+    }
+
+    .info-cell-label {
+      font-size: 10.5px;
       color: var(--ink-muted);
-      font-weight: 400;
+      margin-bottom: 2px;
     }
 
-    .info-chip span {
-      color: var(--ink-main);
+    .info-cell-val {
+      font-size: 12.5px;
       font-weight: 600;
+      color: var(--ink-main);
+      line-height: 1.35;
     }
 
-    .info-tier {
+    .info-cell-tier {
+      display: inline-block;
       padding: 1px 8px;
       border-radius: 999px;
       background: var(--gold-tint);
       border: 1px solid rgba(191, 162, 126, 0.45);
-      color: var(--gold-text) !important;
+      color: var(--gold-text);
+      font-size: 11.5px;
       font-weight: 600;
+    }
+
+    .bp-info-rhythm {
+      padding-top: 7px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-body);
+    }
+
+    .bp-info-rhythm b {
+      color: var(--ink-muted);
+      font-weight: 400;
+      margin-right: 4px;
     }
 
     /* 章节标题 */
     .bp-sec {
-      margin-bottom: 22px;
+      margin-bottom: 16px;
     }
 
-    .bp-sec:last-child {
+    .bp-sec:last-of-type {
       margin-bottom: 0;
     }
 
     .bp-sec-head {
       display: flex;
       align-items: baseline;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 7px;
+      gap: 7px;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
       border-bottom: 1px solid #F0ECE5;
     }
 
     .bp-sec-num {
       font-family: var(--font-serif);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--gold);
     }
@@ -476,25 +541,25 @@
     .bp-sec-title {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--ink-main);
     }
 
     .bp-sec-en {
       margin-left: auto;
-      font-size: 10.5px;
+      font-size: 10px;
       letter-spacing: 0.1em;
       color: #B4AEA4;
       text-transform: uppercase;
     }
 
-    /* 01 当下状态 6 项两列（单一香槟金三段胶囊） */
+    /* 01 当下状态 6 项两列 */
     .bp-metrics-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px 24px;
+      gap: 10px 24px;
     }
 
     @media (max-width: 540px) {
@@ -506,14 +571,14 @@
     .bp-metric-item {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .bp-metric-top {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     .bp-metric-label {
@@ -522,7 +587,7 @@
     }
 
     .bp-metric-tag {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--gold-text);
       font-weight: 500;
     }
@@ -545,32 +610,32 @@
 
     /* 02 教练观察 */
     .bp-highlight-box {
-      padding: 13px 16px;
+      padding: 10px 14px;
       background: var(--gold-tint);
       border-left: 3px solid var(--gold);
-      border-radius: 0 10px 10px 0;
-      margin-bottom: 12px;
+      border-radius: 0 9px 9px 0;
+      margin-bottom: 10px;
     }
 
     .bp-box-kicker {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--gold-text);
-      letter-spacing: 0.06em;
-      margin-bottom: 4px;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
     }
 
     .bp-text {
       margin: 0;
-      font-size: 13px;
-      line-height: 1.65;
+      font-size: 12.5px;
+      line-height: 1.55;
       color: var(--ink-body);
     }
 
     .bp-obs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     @media (max-width: 540px) {
@@ -580,18 +645,18 @@
     }
 
     .bp-obs-card {
-      padding: 12px 14px;
+      padding: 10px 12px;
       border: 1px solid #EFEAE2;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #FFFFFF;
     }
 
-    /* 03 未来周期定制 */
+    /* 03 未来周期定制（紧凑 2 列 + 2×2 卡片网格，严格控制一页高度） */
     .bp-focus-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     @media (max-width: 540px) {
@@ -601,60 +666,66 @@
     }
 
     .bp-focus-card {
-      padding: 12px 14px;
+      padding: 10px 12px;
       background: #FCFBF9;
       border: 1px solid #EFEAE2;
-      border-radius: 10px;
+      border-radius: 9px;
     }
 
     .bp-focus-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink-main);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+      line-height: 1.4;
     }
 
-    .bp-plan-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .bp-plan-row {
+    .bp-plan-grid {
       display: grid;
-      grid-template-columns: 96px 1fr;
-      gap: 10px;
-      align-items: baseline;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px 10px;
+    }
+
+    @media (max-width: 540px) {
+      .bp-plan-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bp-plan-card {
       padding: 9px 12px;
       border: 1px solid #F1EDE6;
       border-radius: 9px;
-      font-size: 12.5px;
+      background: #FFFFFF;
     }
 
     .bp-plan-tag {
+      font-size: 11px;
       font-weight: 600;
       color: var(--gold-text);
+      margin-bottom: 2px;
     }
 
     .bp-plan-val {
+      font-size: 12px;
       color: var(--ink-body);
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     /* 底部寄语与极简背书 */
     .bp-footer {
-      margin-top: 22px;
-      padding-top: 16px;
+      margin-top: 16px;
+      padding-top: 12px;
       border-top: 1px solid var(--divider);
       text-align: center;
     }
 
     .bp-quote {
-      margin: 0 auto 14px;
-      max-width: 560px;
+      margin: 0 auto 10px;
+      max-width: 580px;
       font-family: var(--font-serif);
-      font-size: 13.5px;
-      line-height: 1.7;
+      font-size: 12.5px;
+      line-height: 1.6;
       color: var(--ink-body);
     }
 
@@ -662,15 +733,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 11.5px;
       color: var(--ink-muted);
       letter-spacing: 0.1em;
     }
 
     .bp-sign strong {
       font-family: var(--font-serif);
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--ink-main);
       font-weight: 600;
     }
@@ -697,7 +768,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: #FFFFFF;
       border-radius: 18px;
       padding: 18px;
@@ -708,7 +779,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .modal-title {
@@ -727,8 +798,18 @@
       cursor: pointer;
     }
 
+    .modal-tip {
+      font-size: 12px;
+      color: var(--gold-text);
+      background: var(--gold-tint);
+      padding: 7px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
     .png-preview-wrap {
-      max-height: 60vh;
+      max-height: 62vh;
       overflow-y: auto;
       border: 1px solid var(--divider);
       border-radius: 10px;
@@ -767,6 +848,8 @@
       z-index: 200;
       opacity: 0;
       pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
       transition: all 0.22s ease;
     }
 
@@ -779,17 +862,22 @@
       display: none;
     }
 
-    /* 打印单页 A4 PDF 优化 */
+    /* ==========================================================================
+       6. 打印 / 存单页 A4 PDF 严格单页约束（绝不拆成两页）
+       ========================================================================== */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 8mm;
+        margin: 6mm;
       }
-      body {
+      html, body {
         background: #FFFFFF !important;
+        width: 100% !important;
+        height: 100% !important;
       }
       .topbar,
       .console-col,
+      .page-fit-hint,
       .modal-overlay,
       .toast {
         display: none !important;
@@ -800,14 +888,24 @@
         margin: 0 !important;
         max-width: none !important;
       }
+      .preview-col {
+        display: block !important;
+      }
       .bp-sheet {
         max-width: none !important;
+        width: 100% !important;
         border: none !important;
         box-shadow: none !important;
         border-radius: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
       .bp-body {
-        padding: 10px 22px 16px !important;
+        padding: 10px 20px 12px !important;
+      }
+      .bp-sec {
+        margin-bottom: 12px !important;
+        page-break-inside: avoid !important;
       }
     }
   </style>
@@ -817,13 +915,13 @@
   <header class="topbar">
     <div class="topbar-left">
       <span class="topbar-title">Leo 成长蓝图生成器</span>
-      <span class="topbar-sub">1 页极简版 · 纯白炭黑香槟金</span>
+      <span class="topbar-sub">标准 A4 一页纸 · 含真实 Logo · 微信一屏看清</span>
     </div>
     <div class="topbar-actions">
       <button type="button" class="btn" id="openImportBtn">一键导入预约文本</button>
       <button type="button" class="btn" id="copyPromptBtn">复制 AI 提炼指令</button>
-      <button type="button" class="btn btn-gold" id="exportPngBtn">导出微信高清长图</button>
-      <button type="button" class="btn btn-dark" id="printPdfBtn">打印 / 存 A4 PDF</button>
+      <button type="button" class="btn btn-gold" id="exportPngBtn">导出一页高清图 (PNG)</button>
+      <button type="button" class="btn btn-dark" id="printPdfBtn">打印 / 存单页 A4 PDF</button>
     </div>
   </header>
 
@@ -838,11 +936,20 @@
           <label class="btn" style="padding: 4px 10px; font-size: 11.5px;" for="logoFileInput">上传本地 Logo</label>
           <input type="file" id="logoFileInput" accept="image/*" style="display: none;" />
         </div>
+        <div class="logo-status" id="logoStatusHint">
+          正在检测同目录 logo.jpg… 上传一次后会自动记住，导出图片永久自带真实 Logo。
+        </div>
         <div class="logo-size-row">
-          <span class="logo-size-label">Logo 尺寸</span>
-          <input type="range" id="logoScaleSlider" class="logo-size-slider" min="100" max="320" step="5" value="185" />
-          <span class="logo-size-val" id="logoScaleVal">185px</span>
+          <span class="logo-size-label">Logo 高度</span>
+          <input type="range" id="logoScaleSlider" class="logo-size-slider" min="70" max="200" step="5" value="115" />
+          <span class="logo-size-val" id="logoScaleVal">115px</span>
           <button type="button" class="logo-reset-btn" id="logoScaleResetBtn">默认</button>
+        </div>
+        <div class="crop-toggle-row">
+          <label class="crop-toggle-label">
+            <input type="checkbox" id="autoCropCheck" checked />
+            <span>自动裁去 Logo 上下白边（更清晰、不占页高）</span>
+          </label>
         </div>
       </div>
 
@@ -907,7 +1014,7 @@
       <!-- 02 教练观察 -->
       <div class="ctrl-block">
         <div class="ctrl-head">
-          <span class="ctrl-title">02｜Leo 教练观察（大白话短句）</span>
+          <span class="ctrl-title">02｜Leo 教练观察（简短大白话）</span>
         </div>
         <div class="field">
           <label>孩子的天然亮点</label>
@@ -950,31 +1057,39 @@
           <label>核心抓手 2 · 说明</label>
           <input type="text" id="inFocus2Desc" class="input" />
         </div>
-        <div class="field">
-          <label>前半周期（如第 1–4 节）</label>
-          <input type="text" id="inPhase1" class="input" />
+        <div class="form-grid-2">
+          <div class="field">
+            <label>筑底阶段（前半周期）</label>
+            <textarea id="inPhase1" class="textarea" style="min-height: 54px;"></textarea>
+          </div>
+          <div class="field">
+            <label>进阶阶段（后半周期）</label>
+            <textarea id="inPhase2" class="textarea" style="min-height: 54px;"></textarea>
+          </div>
         </div>
-        <div class="field">
-          <label>后半周期（如第 5–8 节）</label>
-          <input type="text" id="inPhase2" class="input" />
-        </div>
-        <div class="field">
-          <label>双语进阶小目标</label>
-          <input type="text" id="inBilingualGoal" class="input" />
-        </div>
-        <div class="field">
-          <label>居家 5 分钟小习惯</label>
-          <input type="text" id="inHomeHabit" class="input" />
+        <div class="form-grid-2">
+          <div class="field">
+            <label>双语进阶小目标</label>
+            <textarea id="inBilingualGoal" class="textarea" style="min-height: 54px;"></textarea>
+          </div>
+          <div class="field">
+            <label>居家 5 分钟小习惯</label>
+            <textarea id="inHomeHabit" class="textarea" style="min-height: 54px;"></textarea>
+          </div>
         </div>
         <div class="field">
           <label>教练寄语</label>
-          <textarea id="inQuote" class="textarea" style="min-height: 52px;"></textarea>
+          <textarea id="inQuote" class="textarea" style="min-height: 46px;"></textarea>
         </div>
       </div>
     </aside>
 
-    <!-- 右侧实时预览区 -->
+    <!-- 右侧实时单页预览区 -->
     <section class="preview-col">
+      <div class="page-fit-hint">
+        标准 A4 一页纸排版 · 导出 PNG（1800 × 2546px）在微信内点开即可一屏清晰看完
+      </div>
+
       <article class="bp-sheet" id="blueprintSheet">
         <div class="bp-gold-bar"></div>
         <div class="bp-body">
@@ -988,13 +1103,29 @@
             <div class="bp-doc-sub">BESPOKE GROWTH BLUEPRINT · <span id="outDate">2026.12.08</span></div>
           </div>
 
-          <!-- 紧凑基础档案条 -->
-          <div class="bp-info-strip">
-            <div class="info-chip"><b>学员</b><span id="outName"></span></div>
-            <div class="info-chip"><b>基础</b><span id="outAgeHw"></span></div>
-            <div class="info-chip"><b>班型</b><span id="outFormat"></span></div>
-            <div class="info-chip"><b>节奏</b><span id="outSchedule"></span></div>
-            <div class="info-chip"><b>双语</b><span id="outTier" class="info-tier"></span></div>
+          <!-- 结构化 4 列基础档案卡 -->
+          <div class="bp-info-card">
+            <div class="bp-info-grid">
+              <div class="info-cell">
+                <div class="info-cell-label">学员</div>
+                <div class="info-cell-val" id="outName"></div>
+              </div>
+              <div class="info-cell">
+                <div class="info-cell-label">基础档案</div>
+                <div class="info-cell-val" id="outAgeHw"></div>
+              </div>
+              <div class="info-cell">
+                <div class="info-cell-label">建议班型</div>
+                <div class="info-cell-val" id="outFormat"></div>
+              </div>
+              <div class="info-cell">
+                <div class="info-cell-label">双语阶段</div>
+                <div class="info-cell-val"><span class="info-cell-tier" id="outTier"></span></div>
+              </div>
+            </div>
+            <div class="bp-info-rhythm">
+              <b>建议上课节奏</b><span id="outSchedule"></span>
+            </div>
           </div>
 
           <!-- 01 当下状态 -->
@@ -1049,20 +1180,20 @@
               </div>
             </div>
 
-            <div class="bp-plan-list">
-              <div class="bp-plan-row">
+            <div class="bp-plan-grid">
+              <div class="bp-plan-card">
                 <div class="bp-plan-tag">筑底阶段</div>
                 <div class="bp-plan-val" id="outPhase1"></div>
               </div>
-              <div class="bp-plan-row">
+              <div class="bp-plan-card">
                 <div class="bp-plan-tag">进阶阶段</div>
                 <div class="bp-plan-val" id="outPhase2"></div>
               </div>
-              <div class="bp-plan-row">
+              <div class="bp-plan-card">
                 <div class="bp-plan-tag">双语小目标</div>
                 <div class="bp-plan-val" id="outBilingualGoal"></div>
               </div>
-              <div class="bp-plan-row">
+              <div class="bp-plan-card">
                 <div class="bp-plan-tag">居家 5 分钟</div>
                 <div class="bp-plan-val" id="outHomeHabit"></div>
               </div>
@@ -1098,18 +1229,19 @@
     </div>
   </div>
 
-  <!-- 高清 PNG 预览导出弹窗 -->
+  <!-- 高清 A4 一页图 PNG 预览弹窗 -->
   <div class="modal-overlay" id="pngModal">
     <div class="modal-box">
       <div class="modal-head">
-        <span class="modal-title">微信高清长图已生成（1800px）</span>
+        <span class="modal-title">一页纸高清蓝图已生成</span>
         <button type="button" class="modal-close" id="closePngBtn">&times;</button>
       </div>
+      <div class="modal-tip" id="pngSizeTip">标准 A4 一页比例（1800 × 2546px）· 微信发送原图清晰锐利</div>
       <div class="png-preview-wrap">
-        <img id="pngPreviewImg" alt="成长蓝图高清长图" />
+        <img id="pngPreviewImg" alt="成长蓝图一页高清图" />
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-gold" id="downloadPngBtn">下载 PNG 图片</button>
+        <button type="button" class="btn btn-gold" id="downloadPngBtn">下载一页 PNG 原图</button>
         <button type="button" class="btn" id="closePngBtn2">返回编辑</button>
       </div>
     </div>
@@ -1123,7 +1255,7 @@
       'use strict';
 
       // =========================================================================
-      // 1. 常量定义与默认示例数据
+      // 1. 常量定义与精炼一页纸默认数据
       // =========================================================================
       const METRICS = [
         { key: 'agility', label: '灵敏与协调' },
@@ -1144,7 +1276,7 @@
         name: '小宇 / Ryan',
         date: '2026.12.08',
         dob: '2020-05-12',
-        ageHw: '6岁6个月 · 122cm / 23kg',
+        ageHw: '6岁6个月 · 122cm/23kg',
         format: '1v1 深度定制',
         tier: 'L1 温和启蒙',
         schedule: '每周 2 次 · 周中傍晚及周日上午',
@@ -1156,36 +1288,39 @@
           enListen: 2,
           enSpeak: 1
         },
-        highlight: '跑动反应非常机灵，骨子里有一股不服输的小韧劲。最后一组小栏架虽然已经出汗，但还是咬牙坚持跳完，击掌时眼神特别亮。',
-        bodyObs: '直线起跑和手眼接球节奏不错；单腿站立时身体轻微晃动，落地缓冲略重，下肢稳定和柔韧拉伸有很好的提升空间。',
-        bilingualObs: '前 10 分钟略显慢热，进入游戏后非常投入。对 Go / Freeze / High five 等英文口令反应很快，适合在开心玩闹时自然开口。',
+        highlight: '跑动反应机灵，骨子里有股不服输的小韧劲。最后一组跨栏虽已出汗但依然咬牙坚持完成，击掌时眼神特别亮。',
+        bodyObs: '起跑和手眼接球节奏出色；单腿站立轻微晃动、落地缓冲略重，下肢稳定与柔韧拉伸有很大提升空间。',
+        bilingualObs: '前 10 分钟略慢热，进入规则游戏后极度投入。对 Go / Freeze / High five 等口令反应快，适合在开心玩闹中自然开口。',
         cycleTitle: '未来 8 节定制方案',
         focus1Title: '1. 核心稳住 + 轻盈落地',
-        focus1Desc: '帮孩子把下肢和核心地基打牢，跑跳更轻盈护膝，同时通过纵向弹跳与拉伸释放长高潜力。',
+        focus1Desc: '把下肢和核心地基打牢，跑跳更轻盈护膝，同时通过纵向弹跳与拉伸释放长高潜力。',
         focus2Title: '2. 规则专注 + 双语自信开口',
-        focus2Desc: '用色彩、数字和接力小游戏把英文指令变成身体条件反射，在赢球和高光瞬间自然喊出英文。',
+        focus2Desc: '用色彩、数字和接力小游戏把英文指令变成条件反射，在高光瞬间自然喊出英文。',
         phase1: '第 1–4 节：建立课堂节奏与核心发力感，熟练听懂并直接做出 12 个高频英文动作指令。',
-        phase2: '第 5–8 节：加入多步组合与弹跳升级，引导孩子在挑战中主动说短句并担任“小队长”发令。',
-        bilingualGoal: '从“听懂照做”进阶到敢于脱口而出 Ready Go / I did it / One more 等 5 组运动短句。',
-        homeHabit: '每天睡前靠墙站直 2 分钟（微收下巴、脚跟贴墙）+ 保证充足睡眠与优质蛋白摄入。',
+        phase2: '第 5–8 节：加入多步组合与弹跳升级，引导孩子主动说短句并担任“小队长”发令。',
+        bilingualGoal: '从听懂照做进阶到脱口而出 Ready Go / I did it / One more 等 5 组短句。',
+        homeHabit: '每天睡前靠墙站直 2 分钟（微收下巴、脚跟贴墙），保证充足睡眠与优质蛋白。',
         quote: '每个孩子都有自己的花期，我们不跟别人比快慢，只陪孩子在每一次流汗与击掌里，长出更笃定的底气。'
       };
 
       // =========================================================================
-      // 2. DOM 引用
+      // 2. DOM 引用与状态
       // =========================================================================
       const bpLogoImg = document.getElementById('bpLogoImg');
       const bpLogoFallback = document.getElementById('bpLogoFallback');
       const logoFileInput = document.getElementById('logoFileInput');
+      const logoStatusHint = document.getElementById('logoStatusHint');
       const logoScaleSlider = document.getElementById('logoScaleSlider');
       const logoScaleVal = document.getElementById('logoScaleVal');
       const logoScaleResetBtn = document.getElementById('logoScaleResetBtn');
+      const autoCropCheck = document.getElementById('autoCropCheck');
 
       const ratingControlsEl = document.getElementById('ratingControls');
       const outMetricsGrid = document.getElementById('outMetricsGrid');
       const exportCanvas = document.getElementById('exportCanvas');
       const pngModal = document.getElementById('pngModal');
       const pngPreviewImg = document.getElementById('pngPreviewImg');
+      const pngSizeTip = document.getElementById('pngSizeTip');
       const importModal = document.getElementById('importModal');
       const importTextarea = document.getElementById('importTextarea');
       const toastEl = document.getElementById('toastEl');
@@ -1214,19 +1349,23 @@
       };
 
       const state = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      const LOGO_SIZE_KEY = 'leo_blueprint_logo_h_v2';
+      const LOGO_DATAURL_KEY = 'leo_custom_logo_dataurl_v1';
+
+      let rawLogoImg = null;         // 原始加载的 Image 对象
+      let croppedLogoCanvas = null;  // 自动裁去纯白边后的无损画布
       let isLogoReady = false;
-      let logoMaxHeight = 185;
+      let logoDisplayHeight = 115;
       let toastTimer = null;
-      const LOGO_SIZE_STORAGE_KEY = 'leo_shared_logo_size';
 
       // =========================================================================
-      // 3. Toast、复制工具 & 真实 Logo 原比例加载（三端共享尺寸记忆）
+      // 3. Toast & 兼容复制
       // =========================================================================
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
       }
 
       function copyTextCompat(text, okMsg) {
@@ -1249,49 +1388,122 @@
         showToast(ok ? okMsg : '复制失败，请手动复制');
       }
 
+      // =========================================================================
+      // 4. 真实 Logo 加载、自动去白边、无损原比例缩放 & 本地记忆
+      // =========================================================================
       function clampLogoSize(val) {
         const n = Number(val);
-        if (isNaN(n)) return 185;
-        return Math.min(320, Math.max(100, Math.round(n / 5) * 5));
+        if (isNaN(n)) return 115;
+        return Math.min(200, Math.max(70, Math.round(n / 5) * 5));
       }
 
       function applyLogoSize(sizePx, persist) {
-        logoMaxHeight = clampLogoSize(sizePx);
-        bpLogoImg.style.maxHeight = `${logoMaxHeight}px`;
-        bpLogoImg.style.maxWidth = `${Math.round(logoMaxHeight * 2.1)}px`;
-        logoScaleSlider.value = String(logoMaxHeight);
-        logoScaleVal.textContent = `${logoMaxHeight}px`;
+        logoDisplayHeight = clampLogoSize(sizePx);
+        bpLogoImg.style.maxHeight = `${logoDisplayHeight}px`;
+        bpLogoImg.style.maxWidth = `${Math.round(logoDisplayHeight * 2.6)}px`;
+        logoScaleSlider.value = String(logoDisplayHeight);
+        logoScaleVal.textContent = `${logoDisplayHeight}px`;
         if (persist) {
           try {
-            localStorage.setItem(LOGO_SIZE_STORAGE_KEY, String(logoMaxHeight));
+            localStorage.setItem(LOGO_SIZE_KEY, String(logoDisplayHeight));
           } catch (err) {}
         }
       }
 
-      bpLogoImg.addEventListener('load', function () {
-        if (bpLogoImg.naturalWidth > 0) {
-          isLogoReady = true;
-          bpLogoImg.style.display = 'block';
-          bpLogoFallback.classList.remove('show');
+      // 自动检测并裁去 Logo 四周多余纯白留白（完全保持图形原比例不变形）
+      function buildCroppedLogo(img) {
+        try {
+          const tmp = document.createElement('canvas');
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          if (!w || !h) return null;
+          tmp.width = w;
+          tmp.height = h;
+          const tctx = tmp.getContext('2d');
+          tctx.fillStyle = '#FFFFFF';
+          tctx.fillRect(0, 0, w, h);
+          tctx.drawImage(img, 0, 0);
+
+          const pixels = tctx.getImageData(0, 0, w, h).data;
+          let minX = w, minY = h, maxX = 0, maxY = 0;
+          let found = false;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+              if (a > 20 && (r < 245 || g < 245 || b < 245)) {
+                if (x < minX) minX = x;
+                if (y < minY) minY = y;
+                if (x > maxX) maxX = x;
+                if (y > maxY) maxY = y;
+                found = true;
+              }
+            }
+          }
+          if (!found) return null;
+
+          const pad = Math.round(Math.max(w, h) * 0.015);
+          const sx = Math.max(0, minX - pad);
+          const sy = Math.max(0, minY - pad);
+          const sw = Math.min(w - sx, (maxX - minX + 1) + pad * 2);
+          const sh = Math.min(h - sy, (maxY - minY + 1) + pad * 2);
+
+          const out = document.createElement('canvas');
+          out.width = sw;
+          out.height = sh;
+          const octx = out.getContext('2d');
+          octx.drawImage(tmp, sx, sy, sw, sh, 0, 0, sw, sh);
+          return out;
+        } catch (err) {
+          // 本地 file:// 打开外部图片可能受跨域像素读取限制，直接回退原图
+          return null;
         }
-      });
+      }
 
-      bpLogoImg.addEventListener('error', function () {
-        isLogoReady = false;
-        bpLogoImg.style.display = 'none';
-        bpLogoFallback.classList.add('show');
-      });
-
-      if (bpLogoImg.complete) {
-        if (bpLogoImg.naturalWidth > 0) {
-          isLogoReady = true;
-          bpLogoImg.style.display = 'block';
-          bpLogoFallback.classList.remove('show');
-        } else {
-          isLogoReady = false;
+      function refreshPreviewLogo() {
+        if (!isLogoReady || !rawLogoImg) {
           bpLogoImg.style.display = 'none';
           bpLogoFallback.classList.add('show');
+          return;
         }
+        bpLogoFallback.classList.remove('show');
+        bpLogoImg.style.display = 'block';
+        if (autoCropCheck.checked && croppedLogoCanvas) {
+          try {
+            bpLogoImg.src = croppedLogoCanvas.toDataURL('image/png');
+            return;
+          } catch (err) {}
+        }
+        bpLogoImg.src = rawLogoImg.src;
+      }
+
+      function loadLogoFromSource(src, sourceDesc) {
+        const loader = new Image();
+        // 同源或数据流支持无污染导出
+        if (src.indexOf('http') === 0) {
+          loader.crossOrigin = 'anonymous';
+        }
+        loader.onload = function () {
+          if (loader.naturalWidth > 0) {
+            rawLogoImg = loader;
+            isLogoReady = true;
+            croppedLogoCanvas = buildCroppedLogo(loader);
+            refreshPreviewLogo();
+            if (croppedLogoCanvas) {
+              logoStatusHint.textContent = `✓ 已载入真实 Logo（${sourceDesc}），导出 PNG 100% 包含且不变形。`;
+            } else {
+              logoStatusHint.textContent = `✓ 已显示 Logo，但本地直接双击打开受浏览器限制，建议点右上角「上传本地 Logo」选一次 logo.jpg 以确保导出 PNG 带图。`;
+            }
+          }
+        };
+        loader.onerror = function () {
+          if (sourceDesc === '同目录 logo.jpg') {
+            isLogoReady = false;
+            refreshPreviewLogo();
+            logoStatusHint.textContent = '未检测到同目录 logo.jpg，请点击右上角「上传本地 Logo」载入你的真实 Logo（只需选一次，自动记住）。';
+          }
+        };
+        loader.src = src;
       }
 
       logoFileInput.addEventListener('change', function (e) {
@@ -1299,8 +1511,12 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function (ev) {
-          bpLogoImg.src = ev.target.result;
-          showToast('已加载真实 Logo（原比例无损）');
+          const dataUrl = ev.target.result;
+          try {
+            localStorage.setItem(LOGO_DATAURL_KEY, dataUrl);
+          } catch (err) {}
+          loadLogoFromSource(dataUrl, '已记住本地真实 Logo');
+          showToast('真实 Logo 已载入并自动记住，导出图片将清晰包含');
         };
         reader.readAsDataURL(file);
       });
@@ -1310,12 +1526,14 @@
       });
 
       logoScaleResetBtn.addEventListener('click', function () {
-        applyLogoSize(185, true);
-        showToast('Logo 尺寸已恢复默认（185px）');
+        applyLogoSize(115, true);
+        showToast('Logo 高度已恢复默认（115px）');
       });
 
+      autoCropCheck.addEventListener('change', refreshPreviewLogo);
+
       // =========================================================================
-      // 4. 表单与预览双向渲染
+      // 5. 表单与右侧实时预览双向同步
       // =========================================================================
       function buildRatingControls() {
         ratingControlsEl.innerHTML = '';
@@ -1335,8 +1553,6 @@
             btn.type = 'button';
             btn.className = `level-pill${state.ratings[m.key] === lvl ? ' active' : ''}`;
             btn.textContent = LEVEL_LABELS[lvl];
-            btn.dataset.key = m.key;
-            btn.dataset.lvl = String(lvl);
             btn.addEventListener('click', function () {
               state.ratings[m.key] = lvl;
               buildRatingControls();
@@ -1386,7 +1602,9 @@
         document.getElementById('outPhase2').textContent = state.phase2 || '';
         document.getElementById('outBilingualGoal').textContent = state.bilingualGoal || '';
         document.getElementById('outHomeHabit').textContent = state.homeHabit || '';
-        document.getElementById('outQuote').textContent = state.quote ? `“${state.quote.replace(/^[“"]|[”"]$/g, '')}”` : '';
+        document.getElementById('outQuote').textContent = state.quote
+          ? `“${state.quote.replace(/^[“"]|[”"]$/g, '')}”`
+          : '';
 
         outMetricsGrid.innerHTML = '';
         METRICS.forEach((m) => {
@@ -1444,7 +1662,7 @@
       });
 
       // =========================================================================
-      // 5. 智能解析预约卡文本 / AI 提炼块
+      // 6. 智能解析预约卡文本 / AI 提炼块
       // =========================================================================
       function parseImportedText(raw) {
         const text = String(raw || '').trim();
@@ -1467,7 +1685,7 @@
         if (dobVal) state.dob = dobVal;
         if (dobVal || hwVal) {
           const age = calcAgeText(dobVal || state.dob);
-          const cleanHw = hwVal && hwVal !== '未填写' ? hwVal : '';
+          const cleanHw = hwVal && hwVal !== '未填写' ? hwVal.replace(/\s+/g, '') : '';
           state.ageHw = [age, cleanHw].filter(Boolean).join(' · ') || state.ageHw;
         }
         if (fmtVal) {
@@ -1524,7 +1742,7 @@
       document.getElementById('confirmImportBtn').addEventListener('click', () => {
         if (parseImportedText(importTextarea.value)) {
           closeImport();
-          showToast('已智能同步填入蓝图');
+          showToast('已智能同步填入一页蓝图');
         } else {
           showToast('请先粘贴预约卡文本或 AI 提炼内容');
         }
@@ -1532,7 +1750,7 @@
 
       document.getElementById('copyPromptBtn').addEventListener('click', () => {
         const promptText = [
-          '请根据我发给你的【预约卡信息】和【我的课后语音观察】，为家长提炼一份“去术语、零焦虑、15秒看懂”的极简成长蓝图，严格按以下逐行格式输出（每行简短大白话，不要多余废话）：',
+          '请根据我发给你的【预约卡信息】和【我的课后语音观察】，为家长提炼一份“一页看清、去术语、零焦虑”的极简成长蓝图。要求每条控制在 25–42 字以内，严格按以下逐行格式输出：',
           '天然亮点：',
           '身体与动作：',
           '双语与状态：',
@@ -1550,28 +1768,34 @@
       });
 
       // =========================================================================
-      // 6. 原生 Canvas 绘制 1800px 超清微信长图（纯白炭黑单香槟金）
+      // 7. 智能不拆词换行 + A4 单页高清 Canvas 渲染（1800px 宽 · 绝无乱码重叠）
       // =========================================================================
+      function tokenizeText(str) {
+        // 英文单词/数字保持完整不拆断，中文按单字切分，避免 122cm 或 Ready 被劈成两行
+        return String(str || '').match(/[A-Za-z0-9]+(?:[.\-\/'][A-Za-z0-9]+)*|\n|./g) || [];
+      }
+
       function wrapLines(ctx, text, maxW) {
-        const chars = String(text || '').split('');
+        const tokens = tokenizeText(text);
         const lines = [];
         let cur = '';
-        for (let i = 0; i < chars.length; i++) {
-          const ch = chars[i];
-          if (ch === '\n') {
-            lines.push(cur);
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (tok === '\n') {
+            lines.push(cur.trimEnd());
             cur = '';
             continue;
           }
-          const test = cur + ch;
+          const test = cur + tok;
           if (ctx.measureText(test).width > maxW && cur.length > 0) {
-            lines.push(cur);
-            cur = ch;
+            lines.push(cur.trimEnd());
+            cur = tok === ' ' ? '' : tok;
           } else {
             cur = test;
           }
         }
-        if (cur) lines.push(cur);
+        if (cur.trimEnd()) lines.push(cur.trimEnd());
         return lines.length ? lines : ['—'];
       }
 
@@ -1586,305 +1810,421 @@
       }
 
       function drawBlueprintCanvas(includeLogo) {
-        const scale = 2;
+        const scale = 2; // 2x Retina 超清导出（1800px 宽）
         const W = 900;
-        const padX = 56;
-        const contentW = W - padX * 2;
+        const MIN_A4_H = 1273; // 严格 A4 比例 900 * 1.4142
+        const padX = 48;
+        const contentW = W - padX * 2; // 804
+        const colGap = 16;
+        const colW = (contentW - colGap) / 2; // 394
         const ctx = exportCanvas.getContext('2d');
+
+        // 统一字体栈（跨 Windows / macOS / iOS / Android 均无乱码）
+        const SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif';
+        const SERIF = '"Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif';
+
+        const fInfoVal = `600 15.5px ${SANS}`;
+        const fRhythm = `14.5px ${SANS}`;
+        const fBody = `16.5px ${SANS}`;
+        const fSmall = `15.5px ${SANS}`;
+        const fCardTitle = `600 16.5px ${SANS}`;
+        const fQuote = `17px ${SERIF}`;
 
         const measure = (font, text, maxW) => {
           ctx.font = font;
           return wrapLines(ctx, text, maxW);
         };
 
-        // 1. 计算真实 Logo 尺寸
+        // --- 1. 准备真实 Logo（优先使用去白边后的高清画布） ---
+        const logoSource = includeLogo && isLogoReady
+          ? ((autoCropCheck.checked && croppedLogoCanvas) ? croppedLogoCanvas : rawLogoImg)
+          : null;
+
         let logoW = 0;
         let logoH = 0;
-        const canLogo = includeLogo && isLogoReady && bpLogoImg.naturalWidth > 0;
-        if (canLogo) {
-          const maxH = Math.round(logoMaxHeight * 1.25);
-          const maxW = Math.round(maxH * 2.1);
-          const ratio = Math.min(maxW / bpLogoImg.naturalWidth, maxH / bpLogoImg.naturalHeight);
-          logoW = bpLogoImg.naturalWidth * ratio;
-          logoH = bpLogoImg.naturalHeight * ratio;
+        if (logoSource) {
+          const srcW = logoSource.naturalWidth || logoSource.width;
+          const srcH = logoSource.naturalHeight || logoSource.height;
+          if (srcW > 0 && srcH > 0) {
+            const maxH = Math.round(logoDisplayHeight * 1.05);
+            const maxW = Math.round(maxH * 2.6);
+            const ratio = Math.min(maxW / srcW, maxH / srcH);
+            logoW = Math.round(srcW * ratio);
+            logoH = Math.round(srcH * ratio);
+          }
         }
 
-        const fBody = '20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-        const fSmall = '18px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-        const fQuote = '21px "Songti SC", "STSong", Georgia, serif';
-
-        const infoText = `学员：${state.name}   ｜   基础：${state.ageHw}   ｜   班型：${state.format}   ｜   双语：${state.tier}   ｜   节奏：${state.schedule}`;
-        const infoLines = measure(fSmall, infoText, contentW - 44);
-        const infoBoxH = infoLines.length * 28 + 30;
-
-        const hlLines = measure(fBody, state.highlight, contentW - 44);
-        const hlBoxH = 44 + hlLines.length * 31 + 18;
-
-        const colW = (contentW - 20) / 2;
-        const bodyLines = measure(fSmall, state.bodyObs, colW - 32);
-        const biLines = measure(fSmall, state.bilingualObs, colW - 32);
-        const obsRowH = Math.max(bodyLines.length, biLines.length) * 28 + 64;
-
-        const f1Lines = measure(fSmall, state.focus1Desc, colW - 32);
-        const f2Lines = measure(fSmall, state.focus2Desc, colW - 32);
-        const focusRowH = Math.max(f1Lines.length, f2Lines.length) * 28 + 68;
-
-        const planRows = [
-          { tag: '筑底阶段', lines: measure(fSmall, state.phase1, contentW - 156) },
-          { tag: '进阶阶段', lines: measure(fSmall, state.phase2, contentW - 156) },
-          { tag: '双语小目标', lines: measure(fSmall, state.bilingualGoal, contentW - 156) },
-          { tag: '居家 5 分钟', lines: measure(fSmall, state.homeHabit, contentW - 156) }
+        // --- 2. 精确预测量所有文字块（单源计算，杜绝任何重叠与裁切） ---
+        const infoCols = [
+          { label: '学员', lines: measure(fInfoVal, state.name || '—', contentW / 4 - 14), isTier: false },
+          { label: '基础档案', lines: measure(fInfoVal, state.ageHw || '—', contentW / 4 - 14), isTier: false },
+          { label: '建议班型', lines: measure(fInfoVal, state.format || '—', contentW / 4 - 14), isTier: false },
+          { label: '双语阶段', lines: [state.tier || 'L1 温和启蒙'], isTier: true }
         ];
-        const planTotalH = planRows.reduce((acc, r) => acc + r.lines.length * 28 + 26 + 12, 0);
+        const infoTopLinesMax = Math.max(...infoCols.map((c) => c.lines.length));
+        const infoTopH = 26 + infoTopLinesMax * 22 + 8;
+        const rhythmLines = measure(fRhythm, `建议上课节奏：${state.schedule || '—'}`, contentW - 36);
+        const infoBoxH = infoTopH + 10 + rhythmLines.length * 22 + 12;
+
+        const hlLines = measure(fBody, state.highlight, contentW - 38);
+        const hlBoxH = 36 + hlLines.length * 25 + 14;
+
+        const bodyLines = measure(fSmall, state.bodyObs, colW - 28);
+        const biLines = measure(fSmall, state.bilingualObs, colW - 28);
+        const obsRowH = 36 + Math.max(bodyLines.length, biLines.length) * 24 + 14;
+
+        const f1TitleLines = measure(fCardTitle, state.focus1Title, colW - 28);
+        const f1DescLines = measure(fSmall, state.focus1Desc, colW - 28);
+        const f2TitleLines = measure(fCardTitle, state.focus2Title, colW - 28);
+        const f2DescLines = measure(fSmall, state.focus2Desc, colW - 28);
+        const f1TotalH = 16 + f1TitleLines.length * 23 + 6 + f1DescLines.length * 23 + 14;
+        const f2TotalH = 16 + f2TitleLines.length * 23 + 6 + f2DescLines.length * 23 + 14;
+        const focusRowH = Math.max(f1TotalH, f2TotalH);
+
+        const p1Lines = measure(fSmall, state.phase1, colW - 28);
+        const p2Lines = measure(fSmall, state.phase2, colW - 28);
+        const planRow1H = 34 + Math.max(p1Lines.length, p2Lines.length) * 23 + 12;
+
+        const p3Lines = measure(fSmall, state.bilingualGoal, colW - 28);
+        const p4Lines = measure(fSmall, state.homeHabit, colW - 28);
+        const planRow2H = 34 + Math.max(p3Lines.length, p4Lines.length) * 23 + 12;
 
         const quoteStr = state.quote ? `“${state.quote.replace(/^[“"]|[”"]$/g, '')}”` : '';
-        const quoteLines = measure(fQuote, quoteStr, contentW - 80);
+        const quoteLines = quoteStr ? measure(fQuote, quoteStr, contentW - 70) : [];
 
-        const headerH = (canLogo ? logoH + 20 : 66) + 92;
-        const sec1H = 54 + 3 * 64 + 10;
-        const sec2H = 54 + hlBoxH + 16 + obsRowH;
-        const sec3H = 54 + focusRowH + 16 + planTotalH;
-        const footerH = 40 + quoteLines.length * 32 + 56;
+        // --- 3. 汇总内容精确总高并贴合 A4 单页比例 ---
+        const topPad = 24;
+        const headerLogoBlock = logoW > 0 ? (logoH + 10) : 44;
+        const headerTitleBlock = 56;
+        const secHeadH = 38;
+        const metricsBlockH = 3 * 52;
+        const footerBlockH = 16 + (quoteLines.length ? quoteLines.length * 26 + 14 : 0) + 30;
 
-        const totalH = 38 + headerH + 22 + infoBoxH + 34 + sec1H + 30 + sec2H + 30 + sec3H + 26 + footerH + 36;
+        const contentHeight =
+          topPad +
+          headerLogoBlock + headerTitleBlock +
+          16 + infoBoxH +
+          22 + secHeadH + metricsBlockH +
+          18 + secHeadH + hlBoxH + 12 + obsRowH +
+          20 + secHeadH + focusRowH + 12 + planRow1H + 10 + planRow2H +
+          20 + footerBlockH + 22;
+
+        // 如果内容略小于标准 A4 高度，则锁定为标准 A4（1273px），底部留自然呼吸空间
+        const totalH = Math.max(MIN_A4_H, Math.ceil(contentHeight));
+        const extraSpace = totalH - contentHeight;
+        const secGapBoost = extraSpace > 0 ? Math.min(10, Math.floor(extraSpace / 5)) : 0;
 
         exportCanvas.width = W * scale;
         exportCanvas.height = totalH * scale;
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-        // 纯白纸底 + 顶部香槟金细条
+        // 纯白纸底 + 顶部暖香槟金细条
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, W, totalH);
         ctx.fillStyle = '#BFA27E';
-        ctx.fillRect(0, 0, W, 8);
+        ctx.fillRect(0, 0, W, 6);
 
-        let y = 38;
+        let y = topPad;
 
-        // 头部 Logo 与标题
+        // --- 4. 绘制头部（真实 Logo + 标题） ---
         ctx.textAlign = 'center';
-        if (canLogo) {
-          ctx.drawImage(bpLogoImg, (W - logoW) / 2, y, logoW, logoH);
-          y += logoH + 20;
+        if (logoSource && logoW > 0) {
+          ctx.drawImage(logoSource, Math.round((W - logoW) / 2), y, logoW, logoH);
+          y += logoH + 10;
         } else {
-          ctx.fillStyle = '#9E805C';
-          ctx.font = '600 34px "Songti SC", Georgia, serif';
-          ctx.fillText('Leo 定制双语体能', W / 2, y + 36);
-          y += 66;
+          ctx.fillStyle = '#9C7E59';
+          ctx.font = `600 28px ${SERIF}`;
+          ctx.fillText('Leo 定制双语体能', W / 2, y + 30);
+          y += 44;
         }
 
         ctx.fillStyle = '#1A1A1A';
-        ctx.font = '600 28px "Songti SC", "STSong", Georgia, serif';
-        ctx.fillText('专属定制成长蓝图', W / 2, y + 26);
+        ctx.font = `600 23px ${SERIF}`;
+        ctx.fillText('专属定制成长蓝图', W / 2, y + 22);
 
-        ctx.fillStyle = '#7C7872';
-        ctx.font = '15px -apple-system, Arial, sans-serif';
-        ctx.fillText(`BESPOKE GROWTH BLUEPRINT  ·  ${state.date || ''}`, W / 2, y + 54);
+        ctx.fillStyle = '#7A756E';
+        ctx.font = `13px ${SANS}`;
+        ctx.fillText(`BESPOKE GROWTH BLUEPRINT  ·  ${state.date || ''}`, W / 2, y + 43);
 
-        y += 78;
-        ctx.strokeStyle = '#EBE6DE';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(padX, y);
-        ctx.lineTo(W - padX, y);
-        ctx.stroke();
-
-        // 紧凑信息条
-        y += 22;
-        rRect(ctx, padX, y, contentW, infoBoxH, 12);
-        ctx.fillStyle = '#FAF8F4';
-        ctx.fill();
-        ctx.strokeStyle = '#EFEAE2';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.fillStyle = '#3E3E3E';
-        ctx.font = fSmall;
-        ctx.textAlign = 'center';
-        infoLines.forEach((line, i) => {
-          ctx.fillText(line, W / 2, y + 31 + i * 28);
-        });
-        y += infoBoxH + 34;
-
-        // 章节标题绘制辅助函数
-        const drawSecHead = (num, title, en) => {
-          ctx.textAlign = 'left';
-          ctx.fillStyle = '#BFA27E';
-          ctx.font = '700 21px "Songti SC", Georgia, serif';
-          ctx.fillText(num, padX, y + 20);
-
-          ctx.fillStyle = '#1A1A1A';
-          ctx.font = '600 22px "Songti SC", "STSong", sans-serif';
-          ctx.fillText(title, padX + 34, y + 20);
-
-          ctx.textAlign = 'right';
-          ctx.fillStyle = '#B4AEA4';
-          ctx.font = '14px -apple-system, Arial, sans-serif';
-          ctx.fillText(en.toUpperCase(), W - padX, y + 19);
-
-          y += 34;
-          ctx.strokeStyle = '#F0ECE5';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(padX, y);
-          ctx.lineTo(W - padX, y);
-          ctx.stroke();
-          y += 20;
-        };
-
-        // 01 当下状态画像（6 项两列）
-        drawSecHead('01', '当下状态画像', 'Current Baseline');
-        const mColW = (contentW - 40) / 2;
-        METRICS.forEach((m, idx) => {
-          const col = idx % 2;
-          const row = Math.floor(idx / 2);
-          const mx = padX + col * (mColW + 40);
-          const my = y + row * 64;
-          const lvl = state.ratings[m.key] || 2;
-
-          ctx.textAlign = 'left';
-          ctx.fillStyle = '#1A1A1A';
-          ctx.font = '500 19px -apple-system, "PingFang SC", sans-serif';
-          ctx.fillText(m.label, mx, my + 18);
-
-          ctx.textAlign = 'right';
-          ctx.fillStyle = '#9E805C';
-          ctx.font = '500 16px -apple-system, "PingFang SC", sans-serif';
-          ctx.fillText(LEVEL_LABELS[lvl], mx + mColW, my + 18);
-
-          const segGap = 8;
-          const segW = (mColW - segGap * 2) / 3;
-          for (let s = 0; s < 3; s++) {
-            rRect(ctx, mx + s * (segW + segGap), my + 30, segW, 8, 4);
-            ctx.fillStyle = s < lvl ? '#BFA27E' : '#EEE9E1';
-            ctx.fill();
-          }
-        });
-        y += 3 * 64 + 40;
-
-        // 02 教练实测观察
-        drawSecHead('02', 'Leo 教练实测观察', 'Coach Observations');
-
-        rRect(ctx, padX, y, contentW, hlBoxH, 10);
-        ctx.fillStyle = '#F8F4EE';
-        ctx.fill();
-        ctx.fillStyle = '#BFA27E';
-        ctx.fillRect(padX, y, 5, hlBoxH);
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#9E805C';
-        ctx.font = '600 17px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText('孩子的天然亮点', padX + 22, y + 32);
-
-        ctx.fillStyle = '#3E3E3E';
-        ctx.font = fBody;
-        hlLines.forEach((line, i) => {
-          ctx.fillText(line, padX + 22, y + 64 + i * 31);
-        });
-        y += hlBoxH + 16;
-
-        // 两列观察卡
-        [
-          { title: '身体与动作', lines: bodyLines, x: padX },
-          { title: '双语与课堂状态', lines: biLines, x: padX + colW + 20 }
-        ].forEach((card) => {
-          rRect(ctx, card.x, y, colW, obsRowH, 10);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fill();
-          ctx.strokeStyle = '#EFEAE2';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          ctx.fillStyle = '#9E805C';
-          ctx.font = '600 17px -apple-system, "PingFang SC", sans-serif';
-          ctx.fillText(card.title, card.x + 16, y + 32);
-
-          ctx.fillStyle = '#3E3E3E';
-          ctx.font = fSmall;
-          card.lines.forEach((line, i) => {
-            ctx.fillText(line, card.x + 16, y + 60 + i * 28);
-          });
-        });
-        y += obsRowH + 34;
-
-        // 03 未来周期定制
-        drawSecHead('03', state.cycleTitle || '未来周期定制方案', 'Bespoke Roadmap');
-
-        [
-          { title: state.focus1Title, lines: f1Lines, x: padX },
-          { title: state.focus2Title, lines: f2Lines, x: padX + colW + 20 }
-        ].forEach((fc) => {
-          rRect(ctx, fc.x, y, colW, focusRowH, 10);
-          ctx.fillStyle = '#FCFBF9';
-          ctx.fill();
-          ctx.strokeStyle = '#EFEAE2';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          ctx.fillStyle = '#1A1A1A';
-          ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
-          ctx.fillText(fc.title || '', fc.x + 16, y + 33);
-
-          ctx.fillStyle = '#3E3E3E';
-          ctx.font = fSmall;
-          fc.lines.forEach((line, i) => {
-            ctx.fillText(line, fc.x + 16, y + 62 + i * 28);
-          });
-        });
-        y += focusRowH + 16;
-
-        planRows.forEach((pr) => {
-          const rowH = pr.lines.length * 28 + 26;
-          rRect(ctx, padX, y, contentW, rowH, 10);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fill();
-          ctx.strokeStyle = '#F1EDE6';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          ctx.fillStyle = '#9E805C';
-          ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
-          ctx.fillText(pr.tag, padX + 18, y + 31);
-
-          ctx.fillStyle = '#3E3E3E';
-          ctx.font = fSmall;
-          pr.lines.forEach((line, i) => {
-            ctx.fillText(line, padX + 138, y + 31 + i * 28);
-          });
-          y += rowH + 12;
-        });
-
-        // 底部寄语与极简背书
-        y += 22;
-        ctx.strokeStyle = '#EBE6DE';
+        y += headerTitleBlock;
+        ctx.strokeStyle = '#EAE4DC';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(padX, y);
         ctx.lineTo(W - padX, y);
         ctx.stroke();
 
-        y += 38;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#3E3E3E';
-        ctx.font = fQuote;
-        quoteLines.forEach((line, i) => {
-          ctx.fillText(line, W / 2, y + i * 32);
+        // --- 5. 绘制结构化 4 列基础档案卡 ---
+        y += 16 + secGapBoost;
+        rRect(ctx, padX, y, contentW, infoBoxH, 11);
+        ctx.fillStyle = '#FAF8F4';
+        ctx.fill();
+        ctx.strokeStyle = '#EFEAE2';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const cellW = contentW / 4;
+        infoCols.forEach((col, idx) => {
+          const cx = padX + idx * cellW + cellW / 2;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#7A756E';
+          ctx.font = `13px ${SANS}`;
+          ctx.fillText(col.label, cx, y + 22);
+
+          if (col.isTier) {
+            const tierStr = col.lines[0];
+            ctx.font = `600 14px ${SANS}`;
+            const tw = ctx.measureText(tierStr).width + 22;
+            rRect(ctx, cx - tw / 2, y + 29, tw, 24, 12);
+            ctx.fillStyle = '#F8F4EE';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(191,162,126,0.55)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = '#9C7E59';
+            ctx.fillText(tierStr, cx, y + 46);
+          } else {
+            ctx.fillStyle = '#1A1A1A';
+            ctx.font = fInfoVal;
+            col.lines.forEach((line, li) => {
+              ctx.fillText(line, cx, y + 44 + li * 22);
+            });
+          }
         });
 
-        y += quoteLines.length * 32 + 24;
+        // 卡片内虚线分隔 + 建议上课节奏
+        const dashY = y + infoTopH;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#E3DDD4';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX + 16, dashY);
+        ctx.lineTo(W - padX - 16, dashY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#3A3A3A';
+        ctx.font = fRhythm;
+        rhythmLines.forEach((line, li) => {
+          ctx.fillText(line, W / 2, dashY + 24 + li * 22);
+        });
+
+        y += infoBoxH + 22 + secGapBoost;
+
+        // 章节标题辅助函数
+        const drawSecHead = (num, title, en) => {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#BFA27E';
+          ctx.font = `700 17px ${SERIF}`;
+          ctx.fillText(num, padX, y + 17);
+
+          ctx.fillStyle = '#1A1A1A';
+          ctx.font = `600 18.5px ${SERIF}`;
+          ctx.fillText(title, padX + 28, y + 17);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#B4AEA4';
+          ctx.font = `12px ${SANS}`;
+          ctx.fillText(en.toUpperCase(), W - padX, y + 16);
+
+          ctx.strokeStyle = '#F0ECE5';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(padX, y + 27);
+          ctx.lineTo(W - padX, y + 27);
+          ctx.stroke();
+
+          y += secHeadH;
+        };
+
+        // --- 6. 01 当下状态画像（6 项两列） ---
+        drawSecHead('01', '当下状态画像', 'Current Baseline');
+        const mGapX = 34;
+        const mColW = (contentW - mGapX) / 2;
+        METRICS.forEach((m, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const mx = padX + col * (mColW + mGapX);
+          const my = y + row * 52;
+          const lvl = state.ratings[m.key] || 2;
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#1A1A1A';
+          ctx.font = `500 16px ${SANS}`;
+          ctx.fillText(m.label, mx, my + 16);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#9C7E59';
+          ctx.font = `500 14px ${SANS}`;
+          ctx.fillText(LEVEL_LABELS[lvl], mx + mColW, my + 16);
+
+          const segGap = 6;
+          const segW = (mColW - segGap * 2) / 3;
+          for (let s = 0; s < 3; s++) {
+            rRect(ctx, mx + s * (segW + segGap), my + 26, segW, 7, 3.5);
+            ctx.fillStyle = s < lvl ? '#BFA27E' : '#EEE9E1';
+            ctx.fill();
+          }
+        });
+        y += metricsBlockH + 18 + secGapBoost;
+
+        // --- 7. 02 Leo 教练实测观察 ---
+        drawSecHead('02', 'Leo 教练实测观察', 'Coach Observations');
+
+        rRect(ctx, padX, y, contentW, hlBoxH, 9);
+        ctx.fillStyle = '#F8F4EE';
+        ctx.fill();
+        ctx.fillStyle = '#BFA27E';
+        ctx.fillRect(padX, y, 4.5, hlBoxH);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#9C7E59';
+        ctx.font = `600 14px ${SANS}`;
+        ctx.fillText('孩子的天然亮点', padX + 18, y + 25);
+
+        ctx.fillStyle = '#3A3A3A';
+        ctx.font = fBody;
+        hlLines.forEach((line, i) => {
+          ctx.fillText(line, padX + 18, y + 51 + i * 25);
+        });
+        y += hlBoxH + 12;
+
+        [
+          { title: '身体与动作', lines: bodyLines, x: padX },
+          { title: '双语与课堂状态', lines: biLines, x: padX + colW + colGap }
+        ].forEach((card) => {
+          rRect(ctx, card.x, y, colW, obsRowH, 9);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.strokeStyle = '#EFEAE2';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#9C7E59';
+          ctx.font = `600 14px ${SANS}`;
+          ctx.fillText(card.title, card.x + 14, y + 25);
+
+          ctx.fillStyle = '#3A3A3A';
+          ctx.font = fSmall;
+          card.lines.forEach((line, i) => {
+            ctx.fillText(line, card.x + 14, y + 50 + i * 24);
+          });
+        });
+        y += obsRowH + 20 + secGapBoost;
+
+        // --- 8. 03 未来周期定制方案（2 列抓手 + 2×2 计划网格） ---
+        drawSecHead('03', state.cycleTitle || '未来周期定制方案', 'Bespoke Roadmap');
+
+        [
+          { titleLines: f1TitleLines, descLines: f1DescLines, x: padX },
+          { titleLines: f2TitleLines, descLines: f2DescLines, x: padX + colW + colGap }
+        ].forEach((fc) => {
+          rRect(ctx, fc.x, y, colW, focusRowH, 9);
+          ctx.fillStyle = '#FCFBF9';
+          ctx.fill();
+          ctx.strokeStyle = '#EFEAE2';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          let fy = y + 28;
+          ctx.fillStyle = '#1A1A1A';
+          ctx.font = fCardTitle;
+          fc.titleLines.forEach((line) => {
+            ctx.fillText(line, fc.x + 14, fy);
+            fy += 23;
+          });
+
+          fy += 4;
+          ctx.fillStyle = '#3A3A3A';
+          ctx.font = fSmall;
+          fc.descLines.forEach((line) => {
+            ctx.fillText(line, fc.x + 14, fy);
+            fy += 23;
+          });
+        });
+        y += focusRowH + 12;
+
+        // 2×2 阶段与习惯卡片
+        const drawPlanRow = (leftCard, rightCard, rowH) => {
+          [
+            { ...leftCard, x: padX },
+            { ...rightCard, x: padX + colW + colGap }
+          ].forEach((c) => {
+            rRect(ctx, c.x, y, colW, rowH, 9);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.strokeStyle = '#F1EDE6';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+
+            ctx.fillStyle = '#9C7E59';
+            ctx.font = `600 13.5px ${SANS}`;
+            ctx.fillText(c.tag, c.x + 14, y + 23);
+
+            ctx.fillStyle = '#3A3A3A';
+            ctx.font = fSmall;
+            c.lines.forEach((line, i) => {
+              ctx.fillText(line, c.x + 14, y + 46 + i * 23);
+            });
+          });
+          y += rowH;
+        };
+
+        drawPlanRow(
+          { tag: '筑底阶段', lines: p1Lines },
+          { tag: '进阶阶段', lines: p2Lines },
+          planRow1H
+        );
+        y += 10;
+        drawPlanRow(
+          { tag: '双语小目标', lines: p3Lines },
+          { tag: '居家 5 分钟', lines: p4Lines },
+          planRow2H
+        );
+
+        // --- 9. 底部寄语与极简背书（紧贴底部保持 A4 视觉平衡） ---
+        const footerStartY = Math.max(y + 20, totalH - footerBlockH - 22);
+        ctx.strokeStyle = '#EAE4DC';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padX, footerStartY);
+        ctx.lineTo(W - padX, footerStartY);
+        ctx.stroke();
+
+        let fy2 = footerStartY + 28;
+        ctx.textAlign = 'center';
+        if (quoteLines.length) {
+          ctx.fillStyle = '#3A3A3A';
+          ctx.font = fQuote;
+          quoteLines.forEach((line, i) => {
+            ctx.fillText(line, W / 2, fy2 + i * 26);
+          });
+          fy2 += quoteLines.length * 26 + 14;
+        }
+
         ctx.fillStyle = '#1A1A1A';
-        ctx.font = '600 20px "Songti SC", Georgia, serif';
-        ctx.fillText('Coach Leo  ·  因材施炼 · 用双语看世界', W / 2, y);
+        ctx.font = `600 16.5px ${SERIF}`;
+        ctx.fillText('Coach Leo  ·  因材施炼 · 用双语看世界', W / 2, fy2);
+
+        return { w: W * scale, h: totalH * scale };
       }
 
       document.getElementById('exportPngBtn').addEventListener('click', () => {
         try {
-          drawBlueprintCanvas(true);
+          const dims = drawBlueprintCanvas(true);
           pngPreviewImg.src = exportCanvas.toDataURL('image/png');
+          pngSizeTip.textContent = `一页纸高清原图（${dims.w} × ${dims.h}px）· 含真实 Logo · 微信发原图一屏清晰看完`;
+          pngModal.classList.add('open');
         } catch (err) {
-          drawBlueprintCanvas(false);
+          // 通常是本地 file:// 双击打开时浏览器限制跨域导出 logo.jpg
+          const dims = drawBlueprintCanvas(false);
           pngPreviewImg.src = exportCanvas.toDataURL('image/png');
+          pngSizeTip.textContent = `本地打开受安全限制暂未嵌入外部图片，请点左侧「上传本地 Logo」选一次 logo.jpg 后重导出即可带 Logo`;
+          pngModal.classList.add('open');
+          showToast('请点左侧「上传本地 Logo」选一次 logo.jpg，导出即可自带真实 Logo');
         }
-        pngModal.classList.add('open');
       });
 
       const closePng = () => pngModal.classList.remove('open');
@@ -1899,20 +2239,35 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast('已开始下载高清长图');
+        showToast('已下载一页高清蓝图 PNG');
       });
 
       document.getElementById('printPdfBtn').addEventListener('click', () => {
         window.print();
       });
 
-      // 初始化
-      let savedLogoSize = 185;
+      // =========================================================================
+      // 8. 初始化
+      // =========================================================================
+      let savedLogoSize = 115;
       try {
-        const stored = localStorage.getItem(LOGO_SIZE_STORAGE_KEY);
+        const stored = localStorage.getItem(LOGO_SIZE_KEY);
         if (stored) savedLogoSize = stored;
       } catch (err) {}
       applyLogoSize(savedLogoSize, false);
+
+      // 优先读取已记住的本地真实 Logo，其次加载同目录 logo.jpg
+      let savedLogoDataUrl = '';
+      try {
+        savedLogoDataUrl = localStorage.getItem(LOGO_DATAURL_KEY) || '';
+      } catch (err) {}
+
+      if (savedLogoDataUrl) {
+        loadLogoFromSource(savedLogoDataUrl, '已记住本地真实 Logo');
+      } else {
+        loadLogoFromSource('logo.jpg', '同目录 logo.jpg');
+      }
+
       setFormFromData(SAMPLE_DATA);
     })();
   </script>
