@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Leo 线上 1v1 体能诊断建档邀请卡生成器</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas for crisp 3x Retina PNG Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+  <!-- Pure-JS QR Code Generator (draws directly onto Canvas with zero CORS taint) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { 800: '#1B3A2E', 900: '#142B22' },
+            champagne: { 400: '#D4B475', 500: '#B89352', 600: '#9A773B' },
+            ivory: { 50: '#FAF9F6', 100: '#F7F5F0', 200: '#E8E3D9' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: "Inter", "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #F3F4F6;
+      color: #1E2421;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 固定 420px 宽度的邀请卡捕获画布，3x 导出即为 1260px 高清图 */
+    #cardCaptureTarget {
+      width: 420px;
+      box-sizing: border-box;
+      position: relative;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* ==================== 主题 1：典雅米白高定 ==================== */
+    .theme-ivory {
+      background-color: #FAF9F6;
+      color: #1E2421;
+    }
+    .theme-ivory .card-inner {
+      background-color: #FFFFFF;
+      border: 1px solid #E8E3D9;
+      box-shadow: 0 12px 32px rgba(30, 36, 33, 0.05);
+    }
+    .theme-ivory .logo-ink { color: #1E2421; }
+    .theme-ivory .logo-wave { stroke: #94A3B8; }
+    .theme-ivory .brand-sublabel { color: #64748B; }
+    .theme-ivory .gold-divider { background-color: #B89352; }
+    .theme-ivory .vip-pill {
+      background-color: #FBF7EE;
+      border: 1px solid #E3CDA3;
+      color: #9A773B;
+    }
+    .theme-ivory .main-title { color: #1E2421; }
+    .theme-ivory .main-subtitle { color: #5C6762; }
+    .theme-ivory .highlight-panel {
+      background-color: #F7F5F0;
+      border: 1px solid #E8E3D9;
+    }
+    .theme-ivory .item-num { color: #B89352; }
+    .theme-ivory .item-title { color: #1E2421; }
+    .theme-ivory .item-desc { color: #56625C; }
+    .theme-ivory .panel-divider { border-color: #E6E0D5; }
+    .theme-ivory .panel-footer { color: #64748B; }
+    .theme-ivory .qr-frame {
+      background-color: #FFFFFF;
+      border: 1px solid #E8E3D9;
+      box-shadow: 0 4px 16px rgba(30, 36, 33, 0.05);
+    }
+    .theme-ivory .scan-prompt { color: #1E2421; }
+    .theme-ivory .clean-url { color: #94A3B8; }
+    .theme-ivory .wechat-box {
+      background-color: #F7F5F0;
+      border: 1px solid #E8E3D9;
+    }
+    .theme-ivory .wechat-label { color: #B89352; }
+    .theme-ivory .wechat-id { color: #1E2421; }
+    .theme-ivory .wechat-helper { color: #64748B; }
+    .theme-ivory .footer-tagline { color: #8A948E; }
+
+    /* ==================== 主题 2：深林绿尊享 ==================== */
+    .theme-forest {
+      background: radial-gradient(circle at 50% 0%, #1D3D30 0%, #142B22 65%, #0F221A 100%);
+      color: #F5F2EB;
+    }
+    .theme-forest .card-inner {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 180, 117, 0.36);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+    }
+    .theme-forest .logo-ink { color: #F5F2EB; }
+    .theme-forest .logo-wave { stroke: #D4B475; }
+    .theme-forest .brand-sublabel { color: #D4B475; }
+    .theme-forest .gold-divider { background-color: #D4B475; }
+    .theme-forest .vip-pill {
+      background-color: rgba(212, 180, 117, 0.14);
+      border: 1px solid rgba(212, 180, 117, 0.5);
+      color: #E8D09B;
+    }
+    .theme-forest .main-title { color: #F5F2EB; }
+    .theme-forest .main-subtitle { color: #C9D3CE; }
+    .theme-forest .highlight-panel {
+      background-color: rgba(10, 25, 19, 0.42);
+      border: 1px solid rgba(212, 180, 117, 0.25);
+    }
+    .theme-forest .item-num { color: #D4B475; }
+    .theme-forest .item-title { color: #F5F2EB; }
+    .theme-forest .item-desc { color: #C9D3CE; }
+    .theme-forest .panel-divider { border-color: rgba(212, 180, 117, 0.22); }
+    .theme-forest .panel-footer { color: #D4B475; }
+    .theme-forest .qr-frame {
+      background-color: #FFFFFF;
+      border: 2px solid #D4B475;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .theme-forest .scan-prompt { color: #F5F2EB; }
+    .theme-forest .clean-url { color: #9BB0A6; }
+    .theme-forest .wechat-box {
+      background-color: rgba(10, 25, 19, 0.42);
+      border: 1px solid rgba(212, 180, 117, 0.28);
+    }
+    .theme-forest .wechat-label { color: #D4B475; }
+    .theme-forest .wechat-id { color: #FFFFFF; }
+    .theme-forest .wechat-helper { color: #C9D3CE; }
+    .theme-forest .footer-tagline { color: rgba(212, 180, 117, 0.78); }
+
+    /* 响应式缩放容器，确保手机端完整预览无横向滚动 */
+    #previewScaleOuter {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #previewScaleInner {
+      transform-origin: top center;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-forest-900 text-white shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-champagne-400 text-forest-900 font-extrabold flex items-center justify-center text-sm shrink-0">L</div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Leo 线上 1v1 体能诊断建档邀请卡</h1>
+          <p class="text-[11px] text-slate-300 truncate">一对一深度定制 · 3x 视网膜高清扫码图</p>
+        </div>
+      </div>
+      <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-forest-800 border border-champagne-400/40 text-champagne-400 px-2.5 py-1 rounded-full shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        自动本地保存
+      </span>
+    </div>
+  </header>
+
+  <!-- 主体双栏工作区 -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- ==================== 左侧：交互式控制面板 ==================== -->
+      <section class="lg:col-span-5 space-y-4">
+
+        <!-- 1. 场景模式与主题切换 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-extrabold text-forest-900 tracking-wide">① 使用场景模式</h2>
+              <span class="text-[11px] text-slate-400">一键切换公域或私聊</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="modeGeneralBtn" onclick="setMode('general')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center">
+                📢 通用引流版
+              </button>
+              <button type="button" id="modeVipBtn" onclick="setMode('vip')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border transition-all text-center">
+                🎯 私聊 1v1 专属版
+              </button>
+            </div>
+          </div>
+
+          <!-- 私聊 1v1 专属称呼输入区 -->
+          <div id="vipInputSection" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
+            <label for="inputKidName" class="block text-xs font-bold text-forest-900">✨ 孩子昵称（生成 1v1 尊享称呼）</label>
+            <input id="inputKidName" type="text" oninput="updateField('kidName', this.value)"
+              placeholder="输入孩子小名或英文名，如：宇轩"
+              class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-forest-900 focus:border-forest-900 focus:outline-none" />
+            <p class="text-[11px] text-amber-800">卡片展示：致 <span id="vipNamePreview" class="font-bold">宇轩</span>家长 · 专属体能建档邀请</p>
+          </div>
+
+          <!-- 双主题切换 -->
+          <div class="space-y-2 pt-1 border-t border-slate-100">
+            <h2 class="text-xs font-extrabold text-forest-900 tracking-wide">② 卡片视觉主题</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="themeIvoryBtn" onclick="setTheme('ivory')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all">
+                <span class="w-3 h-3 rounded-full bg-[#FAF9F6] border border-[#B89352] inline-block"></span>
+                典雅米白高定
+              </button>
+              <button type="button" id="themeForestBtn" onclick="setTheme('forest')"
+                class="py-2.5 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all">
+                <span class="w-3 h-3 rounded-full bg-[#142B22] border border-[#D4B475] inline-block"></span>
+                深林绿尊享
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 链接、微信号与 Logo 配置 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <h2 class="text-xs font-extrabold text-forest-900 tracking-wide">③ 链接、微信号与品牌 Logo</h2>
+
+          <!-- 目标网址 -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="inputUrl" class="text-xs font-semibold text-slate-600">二维码目标网址（实时刷新）</label>
+              <button type="button" onclick="copyTargetUrl()" class="text-[11px] font-bold text-champagne-600 hover:underline">📋 复制网址</button>
+            </div>
+            <input id="inputUrl" type="url" oninput="updateField('targetUrl', this.value)"
+              placeholder="https://coach-leo-bespoke.github.io/booking/online.html"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-forest-900 font-medium focus:bg-white focus:border-champagne-500 focus:outline-none" />
+          </div>
+
+          <!-- 底部微信联系栏 -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="toggleWechat" class="text-xs font-bold text-forest-900 cursor-pointer">💬 显示底部「Coach Leo 微信」联系栏</label>
+              <input id="toggleWechat" type="checkbox" onchange="updateField('showWechat', this.checked)"
+                class="w-4 h-4 accent-forest-900 rounded cursor-pointer" />
+            </div>
+            <div id="wechatInputWrap" class="space-y-1.5">
+              <input id="inputWechatId" type="text" oninput="updateField('wechatId', this.value)"
+                placeholder="待填写微信号"
+                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-forest-900 focus:border-champagne-500 focus:outline-none" />
+              <input id="inputWechatHelper" type="text" oninput="updateField('wechatHelper', this.value)"
+                placeholder="未添加好友请先搜微信号添加，填表后发送确认方案"
+                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] text-slate-600 focus:border-champagne-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- 品牌 Logo 替换 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-600">顶部品牌 Logo（内置奔跑少年矢量图）</label>
+              <button type="button" id="restoreLogoBtn" onclick="restoreDefaultLogo()"
+                class="text-[11px] font-bold text-rose-600 hover:underline hidden">恢复内置矢量 Logo</button>
+            </div>
+            <label class="block w-full cursor-pointer py-2.5 px-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-center text-xs font-semibold text-slate-600 transition-colors">
+              🖼️ 上传我的原图 Logo (PNG / JPG)
+              <input id="logoFileInput" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. 折叠式文案自由微调 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleCopyDrawer()"
+            class="w-full px-4 py-3.5 flex items-center justify-between text-xs font-extrabold text-forest-900 hover:bg-slate-50 transition-colors">
+            <span>④ 文案自由微调（标题 · 三大亮点 · 底部口号）</span>
+            <span id="copyDrawerArrow" class="text-slate-400">▾</span>
+          </button>
+
+          <div id="copyDrawer" class="hidden px-4 pb-4 pt-2 border-t border-slate-100 space-y-3 text-xs">
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-slate-500">Logo 下方品牌副标</label>
+              <input id="inputBrandSub" type="text" oninput="updateField('brandSub', this.value)"
+                class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="space-y-1">
+                <label class="text-[11px] font-semibold text-slate-500">主标题</label>
+                <input id="inputMainTitle" type="text" oninput="updateField('mainTitle', this.value)"
+                  class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-bold" />
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] font-semibold text-slate-500">副标题</label>
+                <input id="inputSubtitle" type="text" oninput="updateField('subtitle', this.value)"
+                  class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+              </div>
+            </div>
+
+            <!-- 01 -->
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="text-[11px] font-bold text-champagne-600">亮点 01</div>
+              <input id="inputItem1Title" type="text" oninput="updateField('item1Title', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold" />
+              <input id="inputItem1Desc" type="text" oninput="updateField('item1Desc', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-600" />
+            </div>
+
+            <!-- 02 -->
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="text-[11px] font-bold text-champagne-600">亮点 02</div>
+              <input id="inputItem2Title" type="text" oninput="updateField('item2Title', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold" />
+              <input id="inputItem2Desc" type="text" oninput="updateField('item2Desc', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-600" />
+            </div>
+
+            <!-- 03 -->
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="text-[11px] font-bold text-champagne-600">亮点 03</div>
+              <input id="inputItem3Title" type="text" oninput="updateField('item3Title', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold" />
+              <input id="inputItem3Desc" type="text" oninput="updateField('item3Desc', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-600" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-slate-500">卡片内框底部定位说明</label>
+              <input id="inputInnerNote" type="text" oninput="updateField('innerNote', this.value)"
+                class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-slate-500">二维码下方引导语</label>
+              <input id="inputScanPrompt" type="text" oninput="updateField('scanPrompt', this.value)"
+                class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-slate-500">底部品牌标语</label>
+              <input id="inputFooterTagline" type="text" oninput="updateField('footerTagline', this.value)"
+                class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+            </div>
+
+            <div class="pt-1 flex justify-end">
+              <button type="button" onclick="resetDefaultCopy()"
+                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px]">
+                🔄 恢复默认文案
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 右侧：实时预览与一键导出 ==================== -->
+      <section class="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+
+        <!-- 顶部导出操作条 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs text-slate-600 text-center sm:text-left">
+            <span class="font-bold text-forest-900">实时所见即所得预览</span>
+            <span class="text-slate-400 ml-1">1260px 视网膜高清输出</span>
+          </div>
+          <button type="button" id="exportBtn" onclick="exportCardPng()"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-forest-900 hover:opacity-95 active:scale-[0.99] text-champagne-400 font-extrabold text-xs shadow-md transition-all flex items-center justify-center gap-2">
+            <span>📸 一键生成高清图片 (3x PNG)</span>
+          </button>
+        </div>
+
+        <!-- 卡片缩放预览容器 -->
+        <div id="previewScaleOuter">
+          <div id="previewScaleInner">
+
+            <!-- ==================== 核心邀请卡画布 (420px) ==================== -->
+            <div id="cardCaptureTarget" class="theme-ivory p-4 rounded-2xl">
+              <div class="card-inner rounded-[20px] px-6 pt-6 pb-5 flex flex-col items-center">
+
+                <!-- 1. 顶部品牌 Logo Lockup -->
+                <div class="flex flex-col items-center text-center w-full">
+                  <!-- 内置矢量 Logo：粗体圆润微斜 Leo + 奔跑少年剪影 + 底部流畅波浪曲线 -->
+                  <div id="defaultLogoWrap" class="flex flex-col items-center">
+                    <svg width="194" height="74" viewBox="0 0 300 114" fill="none" xmlns="http://www.w3.org/2000/svg" class="block" aria-label="Leo Brand Logo">
+                      <!-- 底部流畅波浪曲线 -->
+                      <path class="logo-wave" d="M14 102 C46 86, 70 86, 102 90 C134 94, 168 108, 208 104 C242 101, 266 92, 286 78"
+                        stroke-width="2.2" stroke-linecap="round" fill="none" />
+                      <!-- L -->
+                      <text x="34" y="85" class="logo-ink" fill="currentColor"
+                        font-family="'PingFang SC', 'Helvetica Neue', 'Arial Rounded MT Bold', sans-serif"
+                        font-size="80" font-weight="800" font-style="italic">L</text>
+                      <!-- e -->
+                      <text x="90" y="85" class="logo-ink" fill="currentColor"
+                        font-family="'PingFang SC', 'Helvetica Neue', 'Arial Rounded MT Bold', sans-serif"
+                        font-size="78" font-weight="800" font-style="italic">e</text>
+                      <!-- 奔跑少年动态剪影（位于 e 与 o 之间） -->
+                      <g class="logo-ink" fill="currentColor" transform="translate(138, 31) scale(0.95)">
+                        <path d="M34 7 C38.5 7, 42.5 9.5, 43.5 13 C44.5 13.5, 45.5 13.2, 46 14.5 C45.5 16.5, 43.5 17.5, 42.5 19.5 C41.8 21.5, 39.8 22.8, 37.8 22.8 C34.2 22.8, 31.2 19.8, 31.2 15.5 C31.2 11.2, 32.2 7, 34 7 Z" />
+                        <path d="M32.5 23.8 C36.5 23.8, 39.5 25.5, 39.5 29 L37.5 34.5 L44 36 L49.5 31 C50.8 29.8, 52.8 30.5, 52.8 32.2 C52.8 33.5, 51.5 35, 49.5 36.8 L44.5 41.2 C43 42.5, 40.8 42.2, 39.2 41 L36.2 39 L34 46.5 L40.8 54.2 C42.2 56, 43 58.2, 43.6 60.8 L45.5 68.5 L49.5 69 C51.2 69.2, 51.4 71.5, 49.2 72.2 L42.2 73.5 C40.5 73.8, 39.5 72.8, 39.2 71 L36.8 60.8 L30 53.5 L24 59.2 C22.5 60.8, 20.5 61, 18.8 60.2 L11 57.5 L9 61 C8 62.2, 6 61.2, 6.5 59.5 L9 52.8 C9.8 51, 11.5 50.8, 13.2 51.4 L19.5 53.6 L25.2 46.8 L23.2 36 L18.2 39.5 L15.2 44.5 C14.2 45.8, 11.8 45, 12.4 43 L15.8 36 C16.6 34.2, 18 33.2, 19.8 32 L27.2 26 C28.8 24.5, 30.8 23.8, 32.5 23.8 Z" />
+                      </g>
+                      <!-- o -->
+                      <text x="194" y="85" class="logo-ink" fill="currentColor"
+                        font-family="'PingFang SC', 'Helvetica Neue', 'Arial Rounded MT Bold', sans-serif"
+                        font-size="78" font-weight="800" font-style="italic">o</text>
+                    </svg>
+                  </div>
+
+                  <!-- 自定义上传原图 Logo 展示位 -->
+                  <div id="customLogoWrap" class="hidden flex items-center justify-center max-h-[76px]">
+                    <img id="customLogoImg" src="" alt="Custom Logo" class="max-h-[72px] max-w-[220px] object-contain" />
+                  </div>
+
+                  <!-- 唯一精简品牌副标（绝不重复“定制”） -->
+                  <div id="cardBrandSub" class="brand-sublabel text-[11.5px] font-semibold tracking-[0.26em] mt-1">
+                    一对一深度定制
+                  </div>
+
+                  <!-- 居中香槟金短分割条 -->
+                  <div class="gold-divider w-9 h-[2px] rounded-full mt-3.5 mb-3"></div>
+                </div>
+
+                <!-- 2. 可选私聊 1v1 专属称呼胶囊 -->
+                <div id="cardVipPill" class="hidden vip-pill mb-2.5 px-4 py-1 rounded-full text-[11.5px] font-bold tracking-wide text-center">
+                  致 宇轩家长 · 专属体能建档邀请
+                </div>
+
+                <!-- 3. 主标题与副标题 -->
+                <div class="text-center">
+                  <h2 id="cardMainTitle" class="main-title text-[24px] font-extrabold tracking-tight leading-snug">
+                    体能诊断建档邀请卡
+                  </h2>
+                  <p id="cardSubtitle" class="main-subtitle text-[12.5px] font-medium mt-1">
+                    青少年科学体能顾问 · Leo 亲自把关
+                  </p>
+                </div>
+
+                <!-- 4. 核心价值内框 (01 / 02 / 03 + 适龄定位) -->
+                <div class="highlight-panel w-full rounded-2xl px-4 py-4 mt-4 space-y-3.5">
+                  <!-- 01 -->
+                  <div class="flex items-start gap-3">
+                    <span class="item-num text-[14px] font-extrabold font-mono leading-tight pt-0.5 shrink-0">01</span>
+                    <div class="min-w-0">
+                      <div id="cardItem1Title" class="item-title text-[13.5px] font-bold leading-snug">5 维体能基线深度诊断</div>
+                      <div id="cardItem1Desc" class="item-desc text-[11.5px] leading-relaxed mt-0.5">Leo 亲自评估发育敏感期、运动底子与动作代偿风险</div>
+                    </div>
+                  </div>
+                  <!-- 02 -->
+                  <div class="flex items-start gap-3">
+                    <span class="item-num text-[14px] font-extrabold font-mono leading-tight pt-0.5 shrink-0">02</span>
+                    <div class="min-w-0">
+                      <div id="cardItem2Title" class="item-title text-[13.5px] font-bold leading-snug">月·季·年专属成长蓝图</div>
+                      <div id="cardItem2Desc" class="item-desc text-[11.5px] leading-relaxed mt-0.5">结合家庭目标与周期节奏，量身规划进阶与防伤路径</div>
+                    </div>
+                  </div>
+                  <!-- 03 -->
+                  <div class="flex items-start gap-3">
+                    <span class="item-num text-[14px] font-extrabold font-mono leading-tight pt-0.5 shrink-0">03</span>
+                    <div class="min-w-0">
+                      <div id="cardItem3Title" class="item-title text-[13.5px] font-bold leading-snug">动态视频纠偏与周度微调</div>
+                      <div id="cardItem3Desc" class="item-desc text-[11.5px] leading-relaxed mt-0.5">按执行反馈灵活调整负荷与时长，确保每次训练高效精准</div>
+                    </div>
+                  </div>
+
+                  <!-- 框内细分割线 + 适龄定位 -->
+                  <div class="panel-divider border-t pt-2.5 text-center">
+                    <p id="cardInnerNote" class="panel-footer text-[11px] font-medium">
+                      适龄 4–15 岁 · 全国线上 1v1 体能顾问
+                    </p>
+                  </div>
+                </div>
+
+                <!-- 5. 纯白圆角高识别率二维码区（双主题均严格纯白底黑码，确保微信 100% 识别） -->
+                <div class="flex flex-col items-center mt-5">
+                  <div class="qr-frame rounded-2xl p-3.5 inline-flex items-center justify-center">
+                    <canvas id="qrCanvas" width="156" height="156" class="block w-[156px] h-[156px]"></canvas>
+                  </div>
+                  <div id="cardScanPrompt" class="scan-prompt text-[13px] font-bold mt-3 text-center">
+                    长按识别二维码 · 2 分钟完成线上建档
+                  </div>
+                  <div id="cardCleanUrl" class="clean-url text-[11px] font-mono mt-1 text-center break-all px-2">
+                    coach-leo-bespoke.github.io/booking/online.html
+                  </div>
+                </div>
+
+                <!-- 6. 底部微信联系栏 -->
+                <div id="cardWechatBox" class="wechat-box w-full rounded-xl px-4 py-2.5 mt-4 text-center">
+                  <div class="text-[13px] leading-snug">
+                    <span class="wechat-label font-bold">Coach Leo 微信：</span>
+                    <strong id="cardWechatId" class="wechat-id font-extrabold">待填写微信号</strong>
+                  </div>
+                  <div id="cardWechatHelper" class="wechat-helper text-[11px] mt-1">
+                    未添加好友请先搜微信号添加，填表后发送确认方案
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- 7. 卡片底部品牌标语 -->
+              <div id="cardFooterTagline" class="footer-tagline text-center text-[11px] font-medium tracking-[0.16em] pt-3 pb-0.5">
+                科学护航 · 因材施炼
+              </div>
+            </div>
+            <!-- ==================== 核心邀请卡画布结束 ==================== -->
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 高清 PNG 导出结果弹窗 -->
+  <div id="exportModal" class="fixed inset-0 z-50 bg-black/65 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+        <div>
+          <h3 class="text-sm font-extrabold text-forest-900">✅ 高清邀请图已生成 (3x PNG)</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">📱 手机端长按上方图片即可直接保存相册发送微信</p>
+        </div>
+        <button type="button" onclick="closeExportModal()"
+          class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center text-xs font-bold shrink-0">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto bg-slate-100 rounded-xl p-2 flex justify-center">
+        <img id="exportedPreviewImg" src="" alt="生成的邀请卡" class="max-w-full h-auto rounded-lg shadow-sm" />
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1 shrink-0">
+        <span class="text-[11px] text-slate-500">电脑端已自动触发下载</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeExportModal()"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">关闭</button>
+          <a id="manualDownloadLink" href="#" download="leo-online-card.png"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-forest-900 text-champagne-400 hover:opacity-95">
+            ⬇️ 重新下载 PNG
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量 Toast 提示 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-forest-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg hidden"></div>
+
+  <script>
+    const STORAGE_KEY = "leo_online_card_generator_v4";
+
+    // 默认高定配置
+    const DEFAULT_STATE = {
+      theme: "ivory", // 'ivory' | 'forest'
+      mode: "general", // 'general' | 'vip'
+      kidName: "宇轩",
+      targetUrl: "https://coach-leo-bespoke.github.io/booking/online.html",
+      showWechat: true,
+      wechatId: "待填写微信号",
+      wechatHelper: "未添加好友请先搜微信号添加，填表后发送确认方案",
+      customLogo: "",
+      brandSub: "一对一深度定制",
+      mainTitle: "体能诊断建档邀请卡",
+      subtitle: "青少年科学体能顾问 · Leo 亲自把关",
+      item1Title: "5 维体能基线深度诊断",
+      item1Desc: "Leo 亲自评估发育敏感期、运动底子与动作代偿风险",
+      item2Title: "月·季·年专属成长蓝图",
+      item2Desc: "结合家庭目标与周期节奏，量身规划进阶与防伤路径",
+      item3Title: "动态视频纠偏与周度微调",
+      item3Desc: "按执行反馈灵活调整负荷与时长，确保每次训练高效精准",
+      innerNote: "适龄 4–15 岁 · 全国线上 1v1 体能顾问",
+      scanPrompt: "长按识别二维码 · 2 分钟完成线上建档",
+      footerTagline: "科学护航 · 因材施炼"
+    };
+
+    let state = loadState();
+
+    // 从 localStorage 读取配置
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { ...DEFAULT_STATE };
+    }
+
+    // 自动持久化到 localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // 轻量提示
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    // 去除 https:// 或 http:// 以展示干净网址
+    function getCleanUrl(url) {
+      return (url || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    }
+
+    // 纯 JS Canvas 绘制高对比度纯黑二维码（零 CORS 隐患，自带充足静区）
+    function renderQrToCanvas(url) {
+      const canvas = document.getElementById("qrCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const size = 312; // 内部 2x 分辨率绘制，边缘锐利
+      canvas.width = size;
+      canvas.height = size;
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, size, size);
+
+      const safeUrl = (url || DEFAULT_STATE.targetUrl).trim() || DEFAULT_STATE.targetUrl;
+      try {
+        if (typeof qrcode === "undefined") return;
+        const qr = qrcode(0, "M");
+        qr.addData(safeUrl);
+        qr.make();
+
+        const moduleCount = qr.getModuleCount();
+        const quietZone = 2;
+        const cellSize = size / (moduleCount + quietZone * 2);
+
+        // 严格使用纯黑绘制二维码模块，保证微信长按 100% 识别
+        ctx.fillStyle = "#000000";
+        for (let row = 0; row < moduleCount; row++) {
+          for (let col = 0; col < moduleCount; col++) {
+            if (qr.isDark(row, col)) {
+              const x = Math.round((col + quietZone) * cellSize);
+              const y = Math.round((row + quietZone) * cellSize);
+              const w = Math.ceil(cellSize);
+              ctx.fillRect(x, y, w, w);
+            }
+          }
+        }
+      } catch (e) {
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("二维码生成中", size / 2, size / 2);
+      }
+    }
+
+    // 同步输入框数值
+    function syncInputsFromState() {
+      document.getElementById("inputKidName").value = state.kidName;
+      document.getElementById("inputUrl").value = state.targetUrl;
+      document.getElementById("toggleWechat").checked = !!state.showWechat;
+      document.getElementById("inputWechatId").value = state.wechatId;
+      document.getElementById("inputWechatHelper").value = state.wechatHelper;
+      document.getElementById("inputBrandSub").value = state.brandSub;
+      document.getElementById("inputMainTitle").value = state.mainTitle;
+      document.getElementById("inputSubtitle").value = state.subtitle;
+      document.getElementById("inputItem1Title").value = state.item1Title;
+      document.getElementById("inputItem1Desc").value = state.item1Desc;
+      document.getElementById("inputItem2Title").value = state.item2Title;
+      document.getElementById("inputItem2Desc").value = state.item2Desc;
+      document.getElementById("inputItem3Title").value = state.item3Title;
+      document.getElementById("inputItem3Desc").value = state.item3Desc;
+      document.getElementById("inputInnerNote").value = state.innerNote;
+      document.getElementById("inputScanPrompt").value = state.scanPrompt;
+      document.getElementById("inputFooterTagline").value = state.footerTagline;
+    }
+
+    // 渲染实时卡片与交互状态
+    function renderAll() {
+      // 1. 场景模式
+      const isVip = state.mode === "vip";
+      document.getElementById("modeGeneralBtn").className = !isVip
+        ? "py-2.5 px-3 rounded-xl text-xs font-bold border border-forest-900 bg-forest-900 text-champagne-400 shadow-sm transition-all text-center"
+        : "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all text-center";
+      document.getElementById("modeVipBtn").className = isVip
+        ? "py-2.5 px-3 rounded-xl text-xs font-bold border border-forest-900 bg-forest-900 text-champagne-400 shadow-sm transition-all text-center"
+        : "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-all text-center";
+
+      document.getElementById("vipInputSection").classList.toggle("hidden", !isVip);
+      const kid = (state.kidName || "").trim() || "宝贝";
+      document.getElementById("vipNamePreview").textContent = kid;
+      const vipPill = document.getElementById("cardVipPill");
+      vipPill.textContent = `致 ${kid}家长 · 专属体能建档邀请`;
+      vipPill.classList.toggle("hidden", !isVip);
+
+      // 2. 视觉主题
+      const isForest = state.theme === "forest";
+      const cardEl = document.getElementById("cardCaptureTarget");
+      cardEl.classList.toggle("theme-ivory", !isForest);
+      cardEl.classList.toggle("theme-forest", isForest);
+
+      document.getElementById("themeIvoryBtn").className = !isForest
+        ? "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-champagne-500 bg-ivory-50 text-forest-900 flex items-center justify-center gap-1.5 transition-all"
+        : "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition-all";
+      document.getElementById("themeForestBtn").className = isForest
+        ? "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-champagne-500 bg-forest-900 text-champagne-400 flex items-center justify-center gap-1.5 transition-all"
+        : "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition-all";
+
+      // 3. Logo 切换
+      const hasCustomLogo = !!(state.customLogo && state.customLogo.startsWith("data:image"));
+      document.getElementById("defaultLogoWrap").classList.toggle("hidden", hasCustomLogo);
+      document.getElementById("customLogoWrap").classList.toggle("hidden", !hasCustomLogo);
+      document.getElementById("restoreLogoBtn").classList.toggle("hidden", !hasCustomLogo);
+      if (hasCustomLogo) {
+        document.getElementById("customLogoImg").src = state.customLogo;
+      }
+
+      // 4. 文本内容同步
+      document.getElementById("cardBrandSub").textContent = state.brandSub;
+      document.getElementById("cardMainTitle").textContent = state.mainTitle;
+      document.getElementById("cardSubtitle").textContent = state.subtitle;
+      document.getElementById("cardItem1Title").textContent = state.item1Title;
+      document.getElementById("cardItem1Desc").textContent = state.item1Desc;
+      document.getElementById("cardItem2Title").textContent = state.item2Title;
+      document.getElementById("cardItem2Desc").textContent = state.item2Desc;
+      document.getElementById("cardItem3Title").textContent = state.item3Title;
+      document.getElementById("cardItem3Desc").textContent = state.item3Desc;
+      document.getElementById("cardInnerNote").textContent = state.innerNote;
+      document.getElementById("cardScanPrompt").textContent = state.scanPrompt;
+      document.getElementById("cardCleanUrl").textContent = getCleanUrl(state.targetUrl);
+      document.getElementById("cardFooterTagline").textContent = state.footerTagline;
+
+      // 5. 微信联系栏
+      document.getElementById("wechatInputWrap").classList.toggle("hidden", !state.showWechat);
+      document.getElementById("cardWechatBox").classList.toggle("hidden", !state.showWechat);
+      document.getElementById("cardWechatId").textContent = (state.wechatId || "").trim() || "待填写微信号";
+      document.getElementById("cardWechatHelper").textContent = state.wechatHelper;
+
+      // 6. 重绘二维码并自适应缩放
+      renderQrToCanvas(state.targetUrl);
+      requestAnimationFrame(adjustPreviewScale);
+    }
+
+    // 响应式缩放卡片以适配窄屏手机
+    function adjustPreviewScale() {
+      const outer = document.getElementById("previewScaleOuter");
+      const inner = document.getElementById("previewScaleInner");
+      const card = document.getElementById("cardCaptureTarget");
+      if (!outer || !inner || !card) return;
+      const availW = outer.clientWidth;
+      const cardW = 420;
+      const scale = availW < cardW ? availW / cardW : 1;
+      inner.style.transform = `scale(${scale})`;
+      outer.style.height = `${Math.ceil(card.offsetHeight * scale) + 8}px`;
+    }
+
+    // 交互控制函数
+    window.setMode = (mode) => {
+      state.mode = mode;
+      saveState();
+      renderAll();
+      showToast(mode === "vip" ? "🎯 已切换为私聊 1v1 专属版" : "📢 已切换为通用引流版");
+    };
+
+    window.setTheme = (theme) => {
+      state.theme = theme;
+      saveState();
+      renderAll();
+    };
+
+    window.updateField = (key, val) => {
+      state[key] = val;
+      saveState();
+      renderAll();
+    };
+
+    window.toggleCopyDrawer = () => {
+      const box = document.getElementById("copyDrawer");
+      const arrow = document.getElementById("copyDrawerArrow");
+      const isHidden = box.classList.toggle("hidden");
+      arrow.textContent = isHidden ? "▾" : "▲";
+    };
+
+    window.handleLogoUpload = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.customLogo = ev.target.result;
+        saveState();
+        renderAll();
+        showToast("✅ 已替换为你的原图 Logo");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    };
+
+    window.restoreDefaultLogo = () => {
+      state.customLogo = "";
+      saveState();
+      renderAll();
+      showToast("已恢复内置奔跑少年矢量 Logo");
+    };
+
+    window.resetDefaultCopy = () => {
+      const keepTheme = state.theme;
+      const keepMode = state.mode;
+      const keepWechat = state.wechatId;
+      const keepLogo = state.customLogo;
+      state = {
+        ...DEFAULT_STATE,
+        theme: keepTheme,
+        mode: keepMode,
+        wechatId: keepWechat,
+        customLogo: keepLogo
+      };
+      saveState();
+      syncInputsFromState();
+      renderAll();
+      showToast("🔄 已恢复默认文案");
+    };
+
+    window.copyTargetUrl = () => {
+      const txt = (state.targetUrl || DEFAULT_STATE.targetUrl).trim();
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("📋 线上建档网址已复制");
+      } catch (e) {
+        showToast("请手动选择复制网址");
+      }
+      document.body.removeChild(ta);
+    };
+
+    // 3x 高清导出 PNG (1260px 宽)
+    window.exportCardPng = async () => {
+      const btn = document.getElementById("exportBtn");
+      const target = document.getElementById("cardCaptureTarget");
+      const inner = document.getElementById("previewScaleInner");
+      if (!target || typeof html2canvas === "undefined") {
+        showToast("图片导出引擎加载中，请稍候重试");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = "<span>⏳ 正在合成 3x 高清图片...</span>";
+
+      const prevTransform = inner.style.transform;
+      inner.style.transform = "scale(1)";
+
+      try {
+        await new Promise(r => setTimeout(r, 80));
+        const canvas = await html2canvas(target, {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: null,
+          logging: false
+        });
+        const dataUrl = canvas.toDataURL("image/png", 1.0);
+        const fileName = "leo-online-card.png";
+
+        // 触发电脑端自动下载
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        // 打开预览弹窗，手机端直接长按保存相册发微信
+        document.getElementById("exportedPreviewImg").src = dataUrl;
+        const manualLink = document.getElementById("manualDownloadLink");
+        manualLink.href = dataUrl;
+        manualLink.download = fileName;
+        document.getElementById("exportModal").classList.remove("hidden");
+        showToast("✅ 3x 高清邀请图已生成！");
+      } catch (err) {
+        showToast("导出失败，请重试或直接截屏保存");
+      } finally {
+        inner.style.transform = prevTransform;
+        adjustPreviewScale();
+        btn.disabled = false;
+        btn.innerHTML = "<span>📸 一键生成高清图片 (3x PNG)</span>";
+      }
+    };
+
+    window.closeExportModal = () => {
+      document.getElementById("exportModal").classList.add("hidden");
+    };
+
+    window.addEventListener("load", () => {
+      syncInputsFromState();
+      renderAll();
+    });
+    window.addEventListener("resize", adjustPreviewScale);
+  </script>
+</body>
+</html>
